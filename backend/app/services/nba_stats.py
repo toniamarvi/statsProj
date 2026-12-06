@@ -35,6 +35,6 @@ def fetch_job(game_id: int) -> None:
         except nba.NBAError as exc:
             log.warning("NBA stats fetch failed for game %s: %s", game_id, exc)
             row.status = JobStatus.failed
-            row.error = f"Couldn't load NBA stats: {exc}"
+            row.error = f"Couldn't load NBA stats from NBA.com ({exc})."
         session.add(row)
         session.commit()

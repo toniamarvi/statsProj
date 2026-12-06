@@ -68,7 +68,7 @@ def fetch_roster(team_id: int) -> list[dict]:
     )
     players = parse.roster_rows(data)
     if not players:
-        raise NBAError("NBA.com returned an empty roster.")
+        raise NBAError("empty roster returned")
     try:
         starters = probable_starters(team_id)
     except NBAError:
@@ -182,7 +182,7 @@ def fetch_stats(team_id: int) -> dict:
         out["lineups"] = parse.top_lineups(lineups)
 
     if not (out["players"] or out["play_types"] or out["lineups"]):
-        raise NBAError("; ".join(errors[:3]) or "No stats returned.")
+        raise NBAError(errors[0].split(": ", 1)[-1] if errors else "no stats returned")
     out["partial_errors"] = errors
     return out
 
@@ -191,4 +191,4 @@ def _call(make_endpoint) -> dict:
     try:
         return make_endpoint().get_normalized_dict()
     except Exception as exc:  # timeouts, blocks, schema changes
-        raise NBAError(f"NBA.com request failed ({exc.__class__.__name__}).") from exc
+        raise NBAError(f"request failed ({exc.__class__.__name__})") from exc

@@ -1,0 +1,92 @@
+import type { PlayerInput } from "../types";
+
+interface Props {
+  players: PlayerInput[];
+  onChange: (players: PlayerInput[]) => void;
+}
+
+const EMPTY: PlayerInput = { jersey: "", name: "", position: "", is_starter: false };
+
+/** Editable roster table: jersey, name, position, starter checkbox. */
+export function RosterEditor({ players, onChange }: Props) {
+  const update = (i: number, patch: Partial<PlayerInput>) =>
+    onChange(players.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+  const starters = players.filter((p) => p.is_starter).length;
+
+  return (
+    <div className="roster">
+      <table>
+        <thead>
+          <tr>
+            <th className="num">#</th>
+            <th>Name</th>
+            <th className="pos">Pos</th>
+            <th className="starter">Starter</th>
+            <th aria-label="Remove" />
+          </tr>
+        </thead>
+        <tbody>
+          {players.map((p, i) => (
+            <tr key={i}>
+              <td>
+                <input
+                  aria-label="Jersey number"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={p.jersey}
+                  onChange={(e) => update(i, { jersey: e.target.value.replace(/\D/g, "") })}
+                />
+              </td>
+              <td>
+                <input
+                  aria-label="Name"
+                  maxLength={80}
+                  value={p.name}
+                  placeholder="Player name"
+                  onChange={(e) => update(i, { name: e.target.value })}
+                />
+              </td>
+              <td>
+                <input
+                  aria-label="Position"
+                  maxLength={20}
+                  value={p.position}
+                  onChange={(e) => update(i, { position: e.target.value })}
+                />
+              </td>
+              <td className="starter">
+                <input
+                  type="checkbox"
+                  aria-label={`${p.name || "Player"} is a starter`}
+                  checked={p.is_starter}
+                  onChange={(e) => update(i, { is_starter: e.target.checked })}
+                />
+              </td>
+              <td>
+                <button
+                  type="button"
+                  className="icon"
+                  aria-label={`Remove ${p.name || "player"}`}
+                  onClick={() => onChange(players.filter((_, j) => j !== i))}
+                >
+                  ×
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="row space">
+        <button
+          type="button"
+          className="secondary small"
+          disabled={players.length >= 30}
+          onClick={() => onChange([...players, { ...EMPTY }])}
+        >
+          + Add player
+        </button>
+        <span className={starters === 5 ? "ok" : "muted"}>{starters} of 5 starters marked</span>
+      </div>
+    </div>
+  );
+}

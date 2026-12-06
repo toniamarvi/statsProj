@@ -133,8 +133,9 @@ class DemoAI:
 
     def chat(self, chat: ChatInput) -> ChatDraft:
         text = chat.message.lower()
-        if "zone" in text and chat.profile is not None:
-            profile = {**chat.profile, "defensive_scheme": "zone_2_3"}
+        if "zone" in text:
+            base = chat.profile or {"pace": "moderate", "defensive_scheme": "man_switch"}
+            profile = {**base, "defensive_scheme": "zone_2_3"}
             return ChatDraft(
                 reply="Got it. A 2-3 zone changes the plan: they will flash the high post and "
                 "shoot over the top. I'd update your team profile so future analysis assumes zone.",

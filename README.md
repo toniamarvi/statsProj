@@ -14,13 +14,15 @@ The full feature list, scope and build order are in [`docs/FEATURES.md`](docs/FE
 | # | Feature | Status |
 | - | ------- | ------ |
 | 1 | My Team profile | Done |
-| 2 | Games and rosters | Next |
-| 3 | Clip upload | Planned |
-| 4 | Key Analysis (action cards) | Planned |
-| 5 | Detailed Analysis | Planned |
-| 6 | Game Plan | Planned |
-| 7 | Chat (assistant coach) | Planned |
-| 8 | NBA stats layer | Planned |
+| 2 | Games, game selector and rosters (NBA auto-load, CSV, photo/PDF) | Done |
+| 3 | Clip upload and analysis (videos deleted after) | Done |
+| 4 | Key Analysis: action cards, drag to reorder, order saved per game | Done |
+| 5 | Detailed Analysis, bench players on request | Done |
+| 6 | Game Plan | Done |
+| 7 | Chat (assistant coach) with confirm-before-apply changes | Done |
+| 8 | NBA stats layer | Done |
+
+![Dashboard](docs/screenshots/dashboard.png)
 
 ## Stack
 
@@ -28,7 +30,10 @@ The full feature list, scope and build order are in [`docs/FEATURES.md`](docs/FE
 - **Frontend:** React 19, TypeScript, Vite, React Router. Reusable pieces (cards, list editors and so on)
   live in `frontend/src/components/`.
 - **AI:** Google Gemini (video analysis, roster reading, chat).
-- **NBA data:** `nba_api` and `pbpstats`.
+- **NBA data:** `nba_api` (NBA.com).
+- **Video:** ffmpeg for clip length and evidence stills (uses a system `ffmpeg` if installed, otherwise
+  the copy bundled with `imageio-ffmpeg`).
+- **Drag and drop:** `@dnd-kit` (mouse, touch and keyboard).
 
 Runs locally for one user. No login.
 
@@ -53,7 +58,34 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The frontend sends `/api` requests to the backend on port 8000.
+Open http://localhost:5173. The frontend sends `/api` and `/media` requests to the backend on port 8000.
+
+### Gemini key and demo mode
+
+Without a key, the app runs in **demo mode**: everything works, but the AI returns sample analysis
+(a "Demo mode" badge shows in the top bar). For real analysis, get a key from Google AI Studio and
+put it in `backend/.env`:
+
+```
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=gemini-4-hydrogen
+```
+
+Check Google's model list for the current model names and set `GEMINI_MODEL` to the one you want.
+Restart the backend after changing `.env`.
+
+### Try it
+
+1. **My Team:** describe your team (pace, defense, strengths, weaknesses).
+2. **New game:** pick NBA and search for a team (roster, probable starters and season stats load from
+   NBA.com), or pick another level and type the opponent.
+3. **Roster:** check the starters, or upload a CSV (`jersey,name,position,starter`), photo or PDF.
+4. **Upload clips** (about 60 seconds each). The report builds when they're analyzed. NBA games can
+   also build from stats alone.
+5. Drag cards to reorder, open the detailed analysis, and ask the assistant coach follow-ups.
+
+Data lives in `backend/statsproj.db` and evidence stills in `backend/media/`. Delete both to start
+over.
 
 ## Checks
 
@@ -70,20 +102,25 @@ cd frontend && npm run build
 ```
 backend/
   app/
-    main.py              FastAPI app and router wiring
+    main.py              FastAPI app, routers, error mapping
     config.py            settings from environment / .env
-    db.py                SQLite engine and session
-    models.py            tables and API schemas
-    profile_service.py   My Team profile logic and AI context
+    db.py                SQLite engine and sessions
+    models.py            database tables
+    schemas.py           API request/response bodies
+    report_schema.py     the stored scouting report shape
+    ai/                  AI client: Gemini, demo mode, prompts, output schemas
+    nba/                 NBA.com client (nba_api) and parsing
+    services/            games, roster, clips, report, chat, NBA stats, AI context
     routers/             HTTP endpoints
-  tests/
+  tests/                 pytest suite (fake AI, sample video made with ffmpeg)
 frontend/
   src/
-    App.tsx              layout: top bar, game selector, routes
+    App.tsx              layout and routes
     api.ts               calls to the backend
     types.ts             mirrors backend schemas
-    components/          reusable UI pieces
-    pages/               one file per screen
+    hooks/               game list state, dashboard polling
+    components/          reusable UI: ActionCard, CardGrid, UploadBox, ChatPanel, …
+    pages/               Home, NewGame, RosterPage, GameDashboard, MyTeam
 docs/
   FEATURES.md            MVP spec
 ```

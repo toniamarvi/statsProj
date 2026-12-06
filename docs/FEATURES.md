@@ -60,8 +60,9 @@ and a high/medium/low confidence label.
 - History is saved per game.
 
 ### 8. NBA stats layer (NBA opponents only)
-- Fetched automatically via `nba_api` and `pbpstats`: roster, probable starters, shot profile, play-type
-  frequencies, top lineups.
+- Fetched automatically via `nba_api` (NBA.com): roster, probable starters, player season averages
+  (including three-point rate), play-type frequencies, top lineups. `pbpstats` turned out not to be
+  needed for these; it can be added later for possession-level detail.
 - Sent to Gemini with any clip analysis, so cards combine season numbers with film.
 
 ## Out of scope
@@ -81,3 +82,17 @@ and a high/medium/low confidence label.
 - Printable one-page game plan
 - "Regenerate this section"
 - My Team profile per game
+
+## Implementation notes
+
+- **AI modes:** with `GEMINI_API_KEY` set, Gemini does the work. Without a key the app runs in
+  **demo mode**: the AI returns sample analysis built from the roster, so every screen can be tried.
+  A "Demo mode" badge shows in the top bar.
+- **Clip analysis:** the clip is uploaded to Gemini's Files API, analyzed, then deleted from Gemini and
+  from disk. Up to 8 evidence stills per clip are saved with ffmpeg first.
+- **Report:** rebuilt after each upload batch, or with "Rebuild report" (e.g. after changing My Team or
+  the roster). If a rebuild fails, the previous report stays on screen.
+- **Card order:** cards have stable keys (`team`, `player:<jersey>`, `action:<name>`), so the order the
+  coach sets is kept per game, across rebuilds and reloads.
+- **Chat proposals:** the AI can propose a new game plan or My Team profile; nothing changes until the
+  coach clicks Apply.

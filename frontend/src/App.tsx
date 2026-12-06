@@ -1,28 +1,28 @@
-import { NavLink, Route, Routes } from "react-router-dom";
-import { Dashboard } from "./pages/Dashboard";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { TopBar } from "./components/TopBar";
+import { GamesProvider } from "./hooks/games";
+import { GameDashboard } from "./pages/GameDashboard";
+import { Home } from "./pages/Home";
 import { MyTeam } from "./pages/MyTeam";
+import { NewGame } from "./pages/NewGame";
+import { RosterPage } from "./pages/RosterPage";
 
 export function App() {
   return (
-    <div className="app">
-      <header className="topbar">
-        <span className="brand">statsProj</span>
-        <select className="game-select" disabled aria-label="Select game">
-          <option>No games yet</option>
-        </select>
-        <nav>
-          <NavLink to="/" end>
-            Dashboard
-          </NavLink>
-          <NavLink to="/my-team">My Team</NavLink>
-        </nav>
-      </header>
-      <main>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/my-team" element={<MyTeam />} />
-        </Routes>
-      </main>
-    </div>
+    <GamesProvider>
+      <div className="app">
+        <TopBar />
+        <main>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/games/new" element={<NewGame />} />
+            <Route path="/games/:id" element={<GameDashboard />} />
+            <Route path="/games/:id/roster" element={<RosterPage />} />
+            <Route path="/my-team" element={<MyTeam />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </GamesProvider>
   );
 }

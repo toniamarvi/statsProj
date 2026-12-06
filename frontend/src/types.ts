@@ -43,3 +43,176 @@ export const SCHEME_LABELS: Record<DefensiveScheme, string> = {
   full_court_press: "Full-court press",
   mixed: "Mixed defenses",
 };
+
+// --- Games -------------------------------------------------------------------
+
+export type Level = "nba" | "g_league" | "eybl" | "high_school" | "aau" | "other";
+
+export const LEVEL_LABELS: Record<Level, string> = {
+  nba: "NBA",
+  g_league: "G League",
+  eybl: "EYBL / Nike AAU",
+  high_school: "High school varsity",
+  aau: "AAU club",
+  other: "Other",
+};
+
+export interface GameInput {
+  opponent: string;
+  level: Level;
+  nba_team_id: number | null;
+  game_date: string | null;
+  notes: string;
+}
+
+export interface Game extends GameInput {
+  id: number;
+  created_at: string;
+}
+
+export interface NbaTeam {
+  id: number;
+  full_name: string;
+  abbreviation: string;
+  city: string;
+  nickname: string;
+}
+
+export interface PlayerInput {
+  jersey: string;
+  name: string;
+  position: string;
+  is_starter: boolean;
+  nba_player_id?: number | null;
+}
+
+export interface Player extends PlayerInput {
+  id: number;
+}
+
+export interface RosterSuggestion {
+  players: PlayerInput[];
+  source: string;
+  message: string;
+}
+
+export type ClipStatus = "queued" | "analyzing" | "done" | "failed";
+export type JobStatus = "idle" | "running" | "ready" | "failed";
+
+export interface Clip {
+  id: number;
+  filename: string;
+  status: ClipStatus;
+  summary: string;
+  error: string;
+  duration_sec: number | null;
+  possessions: number;
+  created_at: string;
+}
+
+// --- Report --------------------------------------------------------------------
+
+export type CardKind = "team" | "starter" | "bench" | "action";
+export type Confidence = "high" | "medium" | "low";
+
+export interface Evidence {
+  clip_id: number;
+  timestamp_sec: number;
+  frame_url: string | null;
+  note: string;
+}
+
+export interface ActionCardData {
+  key: string;
+  kind: CardKind;
+  title: string;
+  player: string | null;
+  action: string;
+  tendency: string;
+  counter: string;
+  seen: number | null;
+  opportunities: number | null;
+  confidence: Confidence;
+  sources: string;
+  evidence: Evidence[];
+}
+
+export interface PlayerReport {
+  player: string;
+  is_starter: boolean;
+  role: string;
+  favorite_spots: string;
+  strong_hand: string;
+  shot_profile: string;
+  how_to_guard: string;
+}
+
+export interface TeamTendencies {
+  sets: string[];
+  pace: string;
+  transition: string;
+  defenses: string[];
+  other: string[];
+}
+
+export interface Matchup {
+  opponent_player: string;
+  assignment: string;
+}
+
+export interface GamePlan {
+  defensive_keys: string[];
+  offensive_keys: string[];
+  matchups: Matchup[];
+}
+
+export interface ReportData {
+  summary: string;
+  cards: ActionCardData[];
+  bench_cards: ActionCardData[];
+  starter_reports: PlayerReport[];
+  bench_reports: PlayerReport[];
+  team_tendencies: TeamTendencies;
+  matchup_adjustments: string[];
+  game_plan: GamePlan;
+  clip_count: number;
+  used_nba_stats: boolean;
+  needs_roster: boolean;
+}
+
+export interface Dashboard {
+  game: Game;
+  roster: Player[];
+  clips: Clip[];
+  report: { status: JobStatus; error: string; updated_at: string | null; data: ReportData | null };
+  nba_stats: { status: JobStatus; error: string; fetched_at: string | null; data: unknown } | null;
+  clips_required: boolean;
+  can_build_report: boolean;
+  needs_roster: boolean;
+  busy: boolean;
+}
+
+// --- Chat & meta ---------------------------------------------------------------
+
+export interface Proposal {
+  type: "game_plan" | "team_profile";
+  summary: string;
+  game_plan?: GamePlan;
+  team_profile?: TeamProfileInput;
+}
+
+export interface ChatMessage {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  proposal: Proposal | null;
+  proposal_status: "pending" | "applied" | "dismissed" | null;
+  created_at: string;
+}
+
+export interface Meta {
+  ai_mode: "gemini" | "demo";
+  ai_model: string | null;
+  max_clip_seconds: number;
+  max_clip_mb: number;
+}
