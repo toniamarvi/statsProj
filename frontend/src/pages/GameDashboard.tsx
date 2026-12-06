@@ -6,6 +6,7 @@ import { CardGrid } from "../components/CardGrid";
 import { ChatPanel } from "../components/ChatPanel";
 import { ClipLog } from "../components/ClipLog";
 import { DetailedAnalysis } from "../components/DetailedAnalysis";
+import { GameDateEditor } from "../components/GameDateEditor";
 import { GamePlanPanel } from "../components/GamePlanPanel";
 import { UploadBox } from "../components/UploadBox";
 import { useGames } from "../hooks/games";
@@ -14,7 +15,7 @@ import { LEVEL_LABELS, type ActionCardData, type Dashboard } from "../types";
 
 export function GameDashboard() {
   const gameId = Number(useParams().id);
-  const { rememberGame } = useGames();
+  const { rememberGame, refresh } = useGames();
   const { data, setData, error, reload } = useDashboard(gameId);
   const [actionError, setActionError] = useState("");
 
@@ -54,7 +55,13 @@ export function GameDashboard() {
   return (
     <div className="dashboard">
       <div className="main-col">
-        <Header data={data} onRebuild={() => run(() => api.rebuildReport(gameId))} />
+        <Header
+          data={data}
+          onRebuild={() => run(() => api.rebuildReport(gameId))}
+          onGameSaved={async () => {
+            await Promise.all([refresh(), reload()]);
+          }}
+        />
         {error && <Banner tone="warn">Lost connection to the server. Retrying…</Banner>}
         {actionError && <Banner tone="error">{actionError}</Banner>}
         <StatusBanners data={data} gameId={gameId} run={run} />
@@ -119,7 +126,13 @@ export function GameDashboard() {
   );
 }
 
-function Header({ data, onRebuild }: { data: Dashboard; onRebuild: () => void }) {
+interface HeaderProps {
+  data: Dashboard;
+  onRebuild: () => void;
+  onGameSaved: () => Promise<void>;
+}
+
+function Header({ data, onRebuild, onGameSaved }: HeaderProps) {
   const g = data.game;
   const busy = data.report.status === "running";
   return (
@@ -127,14 +140,8 @@ function Header({ data, onRebuild }: { data: Dashboard; onRebuild: () => void })
       <div>
         <h1>{g.opponent}</h1>
         <p className="muted">
-          {LEVEL_LABELS[g.level]}
-          {g.game_date &&
-            ` · ${new Date(`${g.game_date}T00:00:00`).toLocaleDateString(undefined, {
-              weekday: "short",
-              month: "short",
-              day: "numeric",
-            })}`}
-          {` · ${data.roster.length} players on roster`}
+          <GameDateEditor key={g.id} game={g} onSaved={onGameSaved} />
+          {` · ${LEVEL_LABELS[g.level]} · ${data.roster.length} players on roster`}
         </p>
       </div>
       <div className="row">

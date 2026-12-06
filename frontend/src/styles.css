@@ -228,3 +228,7 @@ button:disabled { opacity: 0.5; cursor: default; }
   .game-select { min-width: 0; flex: 1; }
   .game-header { flex-direction: column; }
 }
+
+.game-date { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.game-date input[type="date"] { padding: 0.2rem 0.4rem; }
+.game-date .error-text { color: #c0392b; font-size: 0.9rem; }

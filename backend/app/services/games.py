@@ -42,6 +42,8 @@ def create_game(session: Session, data: GameCreate) -> Game:
         raise BadRequest("Only NBA games can be linked to an NBA team.")
     if not opponent:
         raise BadRequest("Enter the opponent's name.")
+    if data.game_date is None:
+        raise BadRequest("Pick the game date.")
     game = Game(
         opponent=opponent,
         level=data.level,
@@ -58,6 +60,8 @@ def create_game(session: Session, data: GameCreate) -> Game:
 def update_game(session: Session, game: Game, data: GameCreate) -> Game:
     if not data.opponent.strip():
         raise BadRequest("Enter the opponent's name.")
+    if data.game_date is None:
+        raise BadRequest("Pick the game date.")
     game.opponent = data.opponent.strip()
     game.game_date = data.game_date
     game.notes = data.notes.strip()

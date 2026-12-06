@@ -17,7 +17,7 @@ export function NewGame() {
   const [error, setError] = useState("");
 
   const isNba = level === "nba";
-  const ready = isNba ? team !== null : opponent.trim().length > 0;
+  const ready = (isNba ? team !== null : opponent.trim().length > 0) && date !== "";
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +28,7 @@ export function NewGame() {
         opponent: isNba ? (team?.full_name ?? "") : opponent.trim(),
         level,
         nba_team_id: isNba ? (team?.id ?? null) : null,
-        game_date: date || null,
+        game_date: date,
         notes,
       });
       await refresh();
@@ -79,8 +79,8 @@ export function NewGame() {
       )}
 
       <label className="field">
-        <span>Game date (optional)</span>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <span>Game date</span>
+        <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
       </label>
 
       <label className="field">

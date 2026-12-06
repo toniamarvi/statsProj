@@ -17,7 +17,7 @@ Build order: features 1 to 8, one at a time.
   coach confirms, and later analysis uses it.
 
 ### 2. Games (one per matchup)
-- Create a game: opponent, date, notes.
+- Create a game: opponent, date (required), notes. The selector lists games as "date · opponent (level)", soonest first; the date can be set or changed from the dashboard header.
 - **NBA opponent:** search for the team. The roster and probable starters (from their latest game) fill in
   automatically, and the coach confirms or edits them before saving.
 - **Other levels (G League, EYBL, high school, AAU):** manual roster upload (form, CSV, or a photo or PDF of a

@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from app.errors import BadRequest
@@ -6,6 +8,8 @@ from app.nba import client as nba
 from app.schemas import GameCreate, PlayerIn
 from app.services import games as game_service
 from tests.fakes import FakeAI
+
+D = date(2027, 1, 15)
 
 
 def test_nba_game_takes_team_name_and_starts_stats_fetch(client, monkeypatch):
@@ -20,7 +24,9 @@ def test_nba_game_takes_team_name_and_starts_stats_fetch(client, monkeypatch):
             "lineups": [],
         },
     )
-    res = client.post("/api/games", json={"level": "nba", "nba_team_id": 1610612739})
+    res = client.post(
+        "/api/games", json={"level": "nba", "nba_team_id": 1610612739, "game_date": "2027-01-15"}
+    )
     assert res.status_code == 201
     game = res.json()
     assert game["opponent"] == "Cleveland Cavaliers"
@@ -35,7 +41,9 @@ def test_nba_stats_failure_is_reported_not_raised(client, monkeypatch):
         raise nba.NBAError("blocked")
 
     monkeypatch.setattr(nba, "fetch_stats", boom)
-    game = client.post("/api/games", json={"level": "nba", "nba_team_id": 1610612739}).json()
+    game = client.post(
+        "/api/games", json={"level": "nba", "nba_team_id": 1610612739, "game_date": "2027-01-15"}
+    ).json()
     dash = client.get(f"/api/games/{game['id']}/dashboard").json()
     assert dash["nba_stats"]["status"] == "failed"
     assert "blocked" in dash["nba_stats"]["error"]
@@ -44,7 +52,9 @@ def test_nba_stats_failure_is_reported_not_raised(client, monkeypatch):
 
 def test_non_nba_game_requires_opponent_and_clips(client):
     assert client.post("/api/games", json={"level": "aau"}).status_code == 400
-    game = client.post("/api/games", json={"opponent": "Team Elite", "level": "aau"}).json()
+    game = client.post(
+        "/api/games", json={"opponent": "Team Elite", "level": "aau", "game_date": "2027-01-15"}
+    ).json()
     dash = client.get(f"/api/games/{game['id']}/dashboard").json()
     assert dash["clips_required"] is True
     assert dash["can_build_report"] is False
@@ -54,9 +64,9 @@ def test_non_nba_game_requires_opponent_and_clips(client):
 
 def test_nba_game_needs_known_team(session):
     with pytest.raises(BadRequest):
-        game_service.create_game(session, GameCreate(level=Level.nba))
+        game_service.create_game(session, GameCreate(level=Level.nba, game_date=D))
     with pytest.raises(BadRequest):
-        game_service.create_game(session, GameCreate(level=Level.nba, nba_team_id=1))
+        game_service.create_game(session, GameCreate(level=Level.nba, nba_team_id=1, game_date=D))
 
 
 def test_games_list_and_unknown_game(client):
@@ -67,7 +77,7 @@ def test_games_list_and_unknown_game(client):
 
 
 def test_roster_is_cleaned_and_replaced(session):
-    game = game_service.create_game(session, GameCreate(opponent="X"))
+    game = game_service.create_game(session, GameCreate(opponent="X", game_date=D))
     saved = game_service.set_roster(
         session,
         game,
@@ -120,7 +130,9 @@ def test_nba_roster_suggestion(client, monkeypatch):
             }
         ],
     )
-    game = client.post("/api/games", json={"level": "nba", "nba_team_id": 1610612739}).json()
+    game = client.post(
+        "/api/games", json={"level": "nba", "nba_team_id": 1610612739, "game_date": "2027-01-15"}
+    ).json()
     res = client.get(f"/api/games/{game['id']}/roster/nba").json()
     assert res["source"] == "nba" and res["players"][0]["is_starter"] is True
     assert "latest game" in res["message"]
@@ -132,7 +144,9 @@ def test_nba_roster_failure_suggests_manual(client, monkeypatch):
 
     monkeypatch.setattr(nba, "fetch_stats", lambda team_id: {})
     monkeypatch.setattr(nba, "fetch_roster", boom)
-    game = client.post("/api/games", json={"level": "nba", "nba_team_id": 1610612739}).json()
+    game = client.post(
+        "/api/games", json={"level": "nba", "nba_team_id": 1610612739, "game_date": "2027-01-15"}
+    ).json()
     res = client.get(f"/api/games/{game['id']}/roster/nba")
     assert res.status_code == 400 and "by hand" in res.json()["detail"]
 
@@ -143,9 +157,26 @@ def test_team_search_is_offline(client):
 
 
 def test_roster_allows_at_most_five_starters(client):
-    game = client.post("/api/games", json={"opponent": "X", "level": "aau"}).json()
+    game = client.post(
+        "/api/games", json={"opponent": "X", "level": "aau", "game_date": "2027-01-15"}
+    ).json()
     six = [{"jersey": str(i), "name": f"P{i}", "is_starter": True} for i in range(6)]
     res = client.put(f"/api/games/{game['id']}/roster", json=six)
     assert res.status_code == 400 and "at most 5" in res.json()["detail"]
     five = six[:5] + [{"jersey": "9", "name": "Bench"}]
     assert client.put(f"/api/games/{game['id']}/roster", json=five).status_code == 200
+
+
+def test_game_date_is_required(client):
+    res = client.post("/api/games", json={"opponent": "No Date", "level": "aau"})
+    assert res.status_code == 400 and "date" in res.json()["detail"]
+    game = client.post(
+        "/api/games", json={"opponent": "A", "level": "aau", "game_date": "2027-01-15"}
+    ).json()
+    moved = client.put(
+        f"/api/games/{game['id']}",
+        json={"opponent": "A", "level": "aau", "game_date": "2027-02-01"},
+    )
+    assert moved.json()["game_date"] == "2027-02-01"
+    cleared = client.put(f"/api/games/{game['id']}", json={"opponent": "A", "level": "aau"})
+    assert cleared.status_code == 400
