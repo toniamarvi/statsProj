@@ -1,0 +1,83 @@
+# statsProj: AI Basketball Scouting Dashboard (MVP spec)
+
+**Purpose:** a coach uploads opponent film, and the AI, acting as an assistant coach, produces a scouting
+report and a game plan for beating that team.
+**Users:** coaches and analysts at NBA, G League, high school varsity and AAU levels.
+**AI:** Google Gemini, for video analysis, roster reading and chat.
+**Stack:** Python backend (FastAPI) and a web frontend (React + Vite), running locally for one user.
+
+Build order: features 1 to 8, one at a time.
+
+## In scope
+
+### 1. My Team profile (a setting, not on the dashboard)
+- Set once in Settings: pace, offensive style, defensive scheme, strengths and weaknesses.
+- Never shown on the dashboard. The AI uses it as context for every analysis and game plan.
+- Can be updated through the chat ("We're switching to a zone this week"): the AI proposes the change, the
+  coach confirms, and later analysis uses it.
+
+### 2. Games (one per matchup)
+- Create a game: opponent, date, notes.
+- **NBA opponent:** search for the team. The roster and probable starters (from their latest game) fill in
+  automatically, and the coach confirms or edits them before saving.
+- **Other levels (G League, EYBL, high school, AAU):** manual roster upload (form, CSV, or a photo or PDF of a
+  roster sheet that Gemini reads), with jersey numbers as the fallback.
+- **No starters marked:** the AI asks the coach for a roster before building starter cards.
+- A game selector at the top switches games. Everything (analysis, card order, chat) is saved per game.
+
+### 3. Clip upload
+- "Upload clips" box for one or more clips, up to about 60 seconds each.
+- **NBA games:** optional, with the note *"Highly recommended for the most accurate analysis."* Without clips,
+  the dashboard is built from the NBA stats layer alone.
+- **Other levels:** required, since there is no stats source. No dashboard until at least one clip is analyzed.
+- Status for each clip: Uploading → Analyzing → Done. New clips add to the existing report.
+- Video is deleted after analysis, keeping the analysis and a few still frames as evidence.
+- Clip log with a one-line summary per clip.
+
+### 4. Key Analysis (top of the dashboard)
+Action cards formatted as **Action → Tendency → Counter → Evidence**, each with "seen in X of Y possessions"
+and a high/medium/low confidence label.
+- **Team vs. your style (1 card):** how this opponent plays against teams like yours.
+- **Starters (1 card each, 5 total).**
+- **Other notable actions** the AI finds.
+- Drag to reorder. Order is saved per game. No deleting.
+
+### 5. Detailed Analysis (on request)
+- **Starter reports:** role, favorite spots, strong hand, shot profile, how to guard.
+- **Bench and rotation players:** hidden by default, with a prompt like "The AI found tendencies for 4 bench
+  players. Show them?"
+- **Team tendencies:** sets, pace, transition, the defenses they play.
+- **Matchup adjustments:** how they'll likely adapt to your team.
+- The chat uses all of it, including hidden bench players.
+
+### 6. Game Plan
+- Defensive keys, offensive keys and suggested matchups, built from the analysis and the My Team profile.
+- Updatable through the chat, with the coach confirming first.
+
+### 7. Chat (assistant coach)
+- Follow-up questions once a dashboard exists.
+- Can propose changes to the game plan or My Team profile, saved only after the coach confirms.
+- History is saved per game.
+
+### 8. NBA stats layer (NBA opponents only)
+- Fetched automatically via `nba_api` and `pbpstats`: roster, probable starters, shot profile, play-type
+  frequencies, top lineups.
+- Sent to Gemini with any clip analysis, so cards combine season numbers with film.
+
+## Out of scope
+- Training or fine-tuning models, and accuracy guarantees
+- Full-game uploads (clips only)
+- Face recognition and player tracking (players are identified by jersey number and roster)
+- Live, in-game analysis
+- Logins, teams, sharing
+- Paid data (Sportradar, Second Spectrum) and Hudl/Synergy integrations
+- Automatic rosters for G League, EYBL, high school and AAU
+- Auto-downloading NBA.com video clips
+- Clip cutting or video editing
+- Mobile app and deployment
+- Deleting action cards
+
+## Possible extras (only if time allows)
+- Printable one-page game plan
+- "Regenerate this section"
+- My Team profile per game
