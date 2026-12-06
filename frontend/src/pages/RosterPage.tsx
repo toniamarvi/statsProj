@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { Banner } from "../components/Banner";
-import { RosterEditor } from "../components/RosterEditor";
+import { MAX_STARTERS, RosterEditor } from "../components/RosterEditor";
 import type { Game, PlayerInput } from "../types";
 
 type Status = "loading" | "ready" | "error";
@@ -85,6 +85,9 @@ export function RosterPage() {
     }
   }
 
+  // An imported roster (CSV, photo, PDF) can mark more than 5; saving waits until it's fixed.
+  const tooManyStarters = players.filter((p) => p.is_starter).length > MAX_STARTERS;
+
   if (status === "loading") return <p className="muted">Loading roster…</p>;
   if (status === "error" || !game)
     return <Banner tone="error">{loadError || "Couldn't load this game."}</Banner>;
@@ -136,7 +139,7 @@ export function RosterPage() {
       <RosterEditor players={players} onChange={setPlayers} />
 
       <footer className="row">
-        <button type="button" disabled={!!busy} onClick={save}>
+        <button type="button" disabled={!!busy || tooManyStarters} onClick={save}>
           Save roster
         </button>
         <Link to={`/games/${gameId}`} className="muted">

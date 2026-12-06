@@ -140,3 +140,12 @@ def test_nba_roster_failure_suggests_manual(client, monkeypatch):
 def test_team_search_is_offline(client):
     teams = client.get("/api/nba/teams", params={"q": "warr"}).json()
     assert [t["full_name"] for t in teams] == ["Golden State Warriors"]
+
+
+def test_roster_allows_at_most_five_starters(client):
+    game = client.post("/api/games", json={"opponent": "X", "level": "aau"}).json()
+    six = [{"jersey": str(i), "name": f"P{i}", "is_starter": True} for i in range(6)]
+    res = client.put(f"/api/games/{game['id']}/roster", json=six)
+    assert res.status_code == 400 and "at most 5" in res.json()["detail"]
+    five = six[:5] + [{"jersey": "9", "name": "Bench"}]
+    assert client.put(f"/api/games/{game['id']}/roster", json=five).status_code == 200

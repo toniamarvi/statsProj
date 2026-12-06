@@ -5,6 +5,8 @@ interface Props {
   onChange: (players: PlayerInput[]) => void;
 }
 
+export const MAX_STARTERS = 5;
+
 const EMPTY: PlayerInput = { jersey: "", name: "", position: "", is_starter: false };
 
 /** Editable roster table: jersey, name, position, starter checkbox. */
@@ -12,6 +14,8 @@ export function RosterEditor({ players, onChange }: Props) {
   const update = (i: number, patch: Partial<PlayerInput>) =>
     onChange(players.map((p, j) => (j === i ? { ...p, ...patch } : p)));
   const starters = players.filter((p) => p.is_starter).length;
+  // Once 5 starters are checked, the other boxes lock until one is unchecked.
+  const startersFull = starters >= MAX_STARTERS;
 
   return (
     <div className="roster">
@@ -59,6 +63,12 @@ export function RosterEditor({ players, onChange }: Props) {
                   type="checkbox"
                   aria-label={`${p.name || "Player"} is a starter`}
                   checked={p.is_starter}
+                  disabled={!p.is_starter && startersFull}
+                  title={
+                    !p.is_starter && startersFull
+                      ? `Only ${MAX_STARTERS} starters. Uncheck one first.`
+                      : undefined
+                  }
                   onChange={(e) => update(i, { is_starter: e.target.checked })}
                 />
               </td>
@@ -85,7 +95,15 @@ export function RosterEditor({ players, onChange }: Props) {
         >
           + Add player
         </button>
-        <span className={starters === 5 ? "ok" : "muted"}>{starters} of 5 starters marked</span>
+        {starters > MAX_STARTERS ? (
+          <span className="err">
+            {starters} starters marked. Uncheck {starters - MAX_STARTERS} to save.
+          </span>
+        ) : (
+          <span className={starters === MAX_STARTERS ? "ok" : "muted"}>
+            {starters} of {MAX_STARTERS} starters marked
+          </span>
+        )}
       </div>
     </div>
   );

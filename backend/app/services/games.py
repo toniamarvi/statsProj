@@ -12,6 +12,7 @@ from app.nba import client as nba
 from app.schemas import GameCreate, PlayerIn, RosterSuggestion
 from app.services.context import roster
 
+MAX_STARTERS = 5
 ROSTER_IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/heic", "application/pdf"}
 MAX_ROSTER_BYTES = 15 * 1024 * 1024
 
@@ -68,6 +69,9 @@ def update_game(session: Session, game: Game, data: GameCreate) -> Game:
 
 def set_roster(session: Session, game: Game, players: list[PlayerIn]) -> list[Player]:
     cleaned = _clean_roster(players)
+    starters = sum(p.is_starter for p in cleaned)
+    if starters > MAX_STARTERS:
+        raise BadRequest(f"{starters} starters are marked. Mark at most {MAX_STARTERS}.")
     session.exec(delete(Player).where(Player.game_id == game.id))
     for i, p in enumerate(cleaned):
         session.add(Player(game_id=game.id, sort=i, **p.model_dump()))
