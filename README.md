@@ -1,7 +1,7 @@
 # statsProj
 
 AI basketball scouting dashboard (MVP). A coach uploads film of an upcoming opponent, and the AI, acting as an
-assistant coach, builds a scouting report and a game plan for beating that team: action cards like
+assistant coach, builds a scouting report and game plan advice for beating that team: action cards like
 *"Curry pops for a three off Draymond screens → hedge, run him off the line, tag the short roll"*, player
 reports, team tendencies and a chat for follow-up questions.
 

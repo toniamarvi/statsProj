@@ -1,7 +1,7 @@
 # statsProj: AI Basketball Scouting Dashboard (MVP spec)
 
 **Purpose:** a coach uploads opponent film, and the AI, acting as an assistant coach, produces a scouting
-report and a game plan for beating that team.
+report and game plan advice for beating that team.
 **Users:** coaches and analysts at NBA, G League, high school varsity and AAU levels.
 **AI:** Google Gemini, for video analysis, roster reading and chat.
 **Stack:** Python backend (FastAPI) and a web frontend (React + Vite), running locally for one user.

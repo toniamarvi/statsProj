@@ -13,7 +13,7 @@ between practices and under time pressure.
 
 ## Product Purpose
 stats.io (working name; repo is statsProj) automates film study: the coach uploads short clips of the
-opponent, the AI finds what the opponent does and how often, and turns it into counters and a game plan in
+opponent, the AI finds what the opponent does and how often, and turns it into counters and game plan advice in
 one dashboard per game. Success is a usable scouting report and game plan in less time than manual film study.
 
 ## Positioning

@@ -48,10 +48,10 @@ export function Features() {
         </Reveal>
         <Reveal className="tile half" delay={0.08}>
           <div className="tile-copy">
-            <h3>A game plan, not a stat sheet</h3>
+            <h3>Game plan advice, not a stat sheet</h3>
             <p>
-              stats.io writes the plan around your team's style. Change it through the chat, and
-              nothing applies until you confirm.
+              stats.io suggests a plan around your team's style. You make the calls: adjust it
+              through the chat, and nothing applies until you confirm.
             </p>
           </div>
           <PlanDemo />

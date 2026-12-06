@@ -13,7 +13,7 @@ export const HERO = {
   title: "Film study, taken off your plate",
   sub:
     "stats.io watches the opponent's film for you, finds what they do and how often, and hands " +
-    "your staff counters and a game plan built for your team.",
+    "your staff counters and game plan advice built for your team.",
   primary: "Try the product",
   secondary: "See pricing",
 } as const;
