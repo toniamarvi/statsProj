@@ -1,5 +1,5 @@
-from app import profile_service
 from app.models import TeamProfileUpdate
+from app.services import profile as profile_service
 
 
 def test_profile_is_unset_by_default(session):

@@ -24,6 +24,11 @@ def init_db(target=None) -> None:
     SQLModel.metadata.create_all(target or engine)
 
 
+def new_session() -> Session:
+    """A fresh session for background jobs. Reads the module-level engine at call time."""
+    return Session(engine)
+
+
 def get_session() -> Iterator[Session]:
-    with Session(engine) as session:
+    with new_session() as session:
         yield session

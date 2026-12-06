@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlmodel import Session
 
-from app import profile_service
 from app.db import get_session
 from app.models import TeamProfileRead, TeamProfileUpdate
+from app.services import profile as profile_service
 
 router = APIRouter(prefix="/api/profile", tags=["My Team profile"])
 
