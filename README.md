@@ -22,6 +22,8 @@ The full feature list, scope and build order are in [`docs/FEATURES.md`](docs/FE
 | 7 | Chat (assistant coach) with confirm-before-apply changes | Done |
 | 8 | NBA stats layer | Done |
 
+![stats.io landing page](docs/screenshots/landing.png)
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ## Stack
@@ -58,7 +60,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The frontend sends `/api` and `/media` requests to the backend on port 8000.
+Open http://localhost:5173 for the stats.io landing page, or http://localhost:5173/app for the product. The frontend sends `/api` and `/media` requests to the backend on port 8000.
 
 ### Gemini key and demo mode
 

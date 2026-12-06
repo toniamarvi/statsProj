@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import type { PlayerInput } from "../types";
 
 interface Props {
@@ -79,7 +80,7 @@ export function RosterEditor({ players, onChange }: Props) {
                   aria-label={`Remove ${p.name || "player"}`}
                   onClick={() => onChange(players.filter((_, j) => j !== i))}
                 >
-                  ×
+                  <X size={15} />
                 </button>
               </td>
             </tr>

@@ -1,3 +1,4 @@
+import { GripVertical } from "lucide-react";
 import {
   DndContext,
   KeyboardSensor,
@@ -71,7 +72,7 @@ function SortableCard({ card }: { card: ActionCardData }) {
             {...attributes}
             {...listeners}
           >
-            ⠿
+            <GripVertical size={16} />
           </button>
         }
       />

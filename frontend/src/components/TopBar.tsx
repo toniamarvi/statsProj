@@ -1,13 +1,14 @@
 import { Link, NavLink } from "react-router-dom";
 import { useGames } from "../hooks/games";
+import { Logo } from "./Logo";
 import { GameSelector } from "./GameSelector";
 
 export function TopBar() {
   const { meta } = useGames();
   return (
     <header className="topbar">
-      <Link to="/" className="brand">
-        statsProj
+      <Link to="/app" className="brand" aria-label="stats.io home">
+        <Logo />
       </Link>
       <GameSelector />
       {meta?.ai_mode === "demo" && (
