@@ -6,6 +6,8 @@ interface Props {
   gameId: number;
   optional: boolean; // NBA games: clips are optional but recommended
   compact?: boolean;
+  /** Hide the optional/required note when the surrounding panel already says it. */
+  bare?: boolean;
   onUploaded: () => void;
 }
 
@@ -13,7 +15,7 @@ const ACCEPT = ".mp4,.m4v,.mov,.webm,.mpeg,.mpg,.avi,video/*";
 const MAX_FILES = 10;
 
 /** Drag-and-drop / click-to-choose clip upload: the dashboard's entry point. */
-export function UploadBox({ gameId, optional, compact, onUploaded }: Props) {
+export function UploadBox({ gameId, optional, compact, bare, onUploaded }: Props) {
   const { meta } = useGames();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -82,7 +84,7 @@ export function UploadBox({ gameId, optional, compact, onUploaded }: Props) {
             </button>
             . Up to {MAX_FILES} at a time, about 60 seconds each (max {seconds}s).
           </p>
-          {optional ? (
+          {bare ? null : optional ? (
             <p className="recommend">
               Optional for NBA games. <strong>Highly recommended for the most accurate
               analysis</strong>: film shows the screens, pops and coverages stats can't.

@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Banner } from "../components/Banner";
 import { CardGrid } from "../components/CardGrid";
 import { ChatPanel } from "../components/ChatPanel";
+import { BuildPanel } from "../components/BuildPanel";
 import { ClipLog } from "../components/ClipLog";
 import { DetailedAnalysis } from "../components/DetailedAnalysis";
 import { GameDateEditor } from "../components/GameDateEditor";
@@ -27,9 +28,6 @@ export function GameDashboard() {
   if (!data) return <p className="muted">Loading dashboard…</p>;
 
   const report = data.report.data;
-  const building = data.report.status === "running";
-  const analyzing = data.clips.some((c) => c.status === "queued" || c.status === "analyzing");
-
   const run = async (fn: () => Promise<unknown>) => {
     setActionError("");
     try {
@@ -53,7 +51,7 @@ export function GameDashboard() {
   };
 
   return (
-    <div className="dashboard">
+    <div className={report ? "dashboard" : "dashboard no-chat"}>
       <div className="main-col">
         <Header
           data={data}
@@ -67,28 +65,12 @@ export function GameDashboard() {
         <StatusBanners data={data} gameId={gameId} run={run} />
 
         {!report && (
-          <section className="section">
-            {building ? (
-              <Banner>Building the scouting report… This can take a minute.</Banner>
-            ) : (
-              <>
-                <UploadBox
-                  gameId={gameId}
-                  optional={!data.clips_required}
-                  onUploaded={reload}
-                />
-                {!data.clips_required && data.can_build_report && !analyzing && (
-                  <div className="row center">
-                    <span className="muted">or</span>
-                    <button onClick={() => run(() => api.rebuildReport(gameId))}>
-                      Build report from NBA stats only
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-            <ClipLog clips={data.clips} />
-          </section>
+          <BuildPanel
+            data={data}
+            gameId={gameId}
+            onUploaded={reload}
+            onBuildFromStats={() => run(() => api.rebuildReport(gameId))}
+          />
         )}
 
         {report && (
@@ -121,7 +103,7 @@ export function GameDashboard() {
           </>
         )}
       </div>
-      <ChatPanel gameId={gameId} enabled={!!report} onApplied={reload} />
+      {report && <ChatPanel gameId={gameId} enabled onApplied={reload} />}
     </div>
   );
 }

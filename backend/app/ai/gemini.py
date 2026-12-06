@@ -13,6 +13,9 @@ from app.ai.schemas import ChatDraft, ClipAnalysisDraft, ReportDraft, RosterDraf
 log = logging.getLogger(__name__)
 
 FILE_READY_TIMEOUT_SEC = 300
+# Google's "overloaded / try again" codes. Waits between attempts, in seconds.
+RETRY_CODES = {429, 500, 503, 504}
+RETRY_DELAYS_SEC = (2, 5, 10)
 
 
 class GeminiAI:
@@ -23,6 +26,7 @@ class GeminiAI:
 
         self._client = genai.Client(api_key=api_key)
         self.model = model
+        self._sleep = time.sleep
 
     # --- public API ---------------------------------------------------------
 
@@ -62,19 +66,32 @@ class GeminiAI:
             response_mime_type="application/json",
             response_schema=schema,
         )
-        try:
-            response = self._client.models.generate_content(
-                model=self.model, contents=contents, config=config
-            )
-        except Exception as exc:  # network, auth, quota, bad model name...
-            log.exception("Gemini request failed")
-            raise AIError(f"Gemini request failed: {_short(exc)}") from exc
+        response = self._call_with_retry(contents, config)
         text = response.text or ""
         try:
             return schema.model_validate_json(text)
         except ValidationError as exc:
             log.warning("Gemini returned unexpected output: %s", text[:500])
             raise AIError("Gemini returned an answer in an unexpected format. Try again.") from exc
+
+    def _call_with_retry(self, contents: list, config):
+        """Retries when Google says the model is busy; other errors fail at once."""
+        attempts = len(RETRY_DELAYS_SEC) + 1
+        for attempt in range(1, attempts + 1):
+            try:
+                return self._client.models.generate_content(
+                    model=self.model, contents=contents, config=config
+                )
+            except Exception as exc:  # network, auth, quota, bad model name...
+                code = getattr(exc, "code", None)
+                if code in RETRY_CODES and attempt < attempts:
+                    delay = RETRY_DELAYS_SEC[attempt - 1]
+                    log.warning("Gemini returned %s, retrying in %ss", code, delay)
+                    self._sleep(delay)
+                    continue
+                log.exception("Gemini request failed")
+                raise AIError(_friendly(exc, self.model, attempt)) from exc
+        raise AssertionError("unreachable")
 
     def _upload(self, video: Path, mime_type: str):
         from google.genai import types
@@ -104,6 +121,25 @@ class GeminiAI:
             self._client.files.delete(name=name)
         except Exception:  # the file expires on its own; never fail the job over cleanup
             log.warning("Could not delete Gemini file %s", name)
+
+
+def _friendly(exc: Exception, model: str, attempts: int) -> str:
+    code = getattr(exc, "code", None)
+    if code in (500, 503, 504):
+        return (
+            f"Gemini is overloaded right now (tried {attempts} times). This is on Google's side, "
+            "not your setup. Wait a few minutes and try again."
+        )
+    if code == 429:
+        return (
+            "Gemini's rate limit or quota for your API key was reached. Wait a minute and try "
+            "again, or check your quota in Google AI Studio."
+        )
+    if code in (401, 403):
+        return "Gemini rejected the API key. Check GEMINI_API_KEY in backend/.env."
+    if code == 404:
+        return f"Gemini doesn't recognize the model '{model}'. Check GEMINI_MODEL in backend/.env."
+    return f"Gemini request failed: {_short(exc)}"
 
 
 def _short(exc: Exception) -> str:

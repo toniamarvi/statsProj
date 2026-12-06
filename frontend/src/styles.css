@@ -51,10 +51,9 @@ a { color: var(--ink); text-underline-offset: 0.2em; }
 }
 .brand { color: var(--ink); text-decoration: none; }
 .game-select { min-width: 18rem; max-width: 26rem; height: 2.25rem; padding: 0 0.6rem; font-size: 0.9rem; }
-.topbar nav { margin-left: auto; display: flex; gap: 1.2rem; }
-.topbar nav a { color: var(--muted); text-decoration: none; padding: 0.25rem 0; font-size: 0.9rem; transition: color 0.15s; }
-.topbar nav a:hover { color: var(--text); }
-.topbar nav a.active { color: var(--text); font-weight: 560; }
+.topbar nav { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
+.topbar nav .button { display: inline-flex; align-items: center; gap: 0.35rem; height: 2.25rem; padding: 0 0.9rem; }
+.topbar nav .button.secondary.active { border-color: var(--ink); }
 
 main { max-width: 1320px; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; }
@@ -250,3 +249,21 @@ button:disabled { opacity: 0.5; cursor: default; }
 .game-date { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .game-date input[type="date"] { padding: 0.2rem 0.4rem; }
 .game-date .error-text { color: var(--err); font-size: 0.9rem; }
+
+/* ---- Build panel (before a report exists) ---- */
+.dashboard.no-chat { grid-template-columns: minmax(0, 1fr); }
+.build-panel { padding: 2rem; }
+.build-head { margin-bottom: 1.25rem; }
+.build-head h2 { font-size: 1.25rem; margin-bottom: 0.3rem; }
+.build-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.25rem; }
+.build-option {
+  display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start;
+  padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--subtle);
+}
+.build-option h3 { margin: 0.2rem 0 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; }
+.build-option > button { margin-top: auto; }
+.build-option.recommended { background: var(--surface); border-color: var(--line-strong); }
+.build-option .upload { width: 100%; margin-top: 0.75rem; flex: 1; justify-content: center; min-height: 15rem; padding: 2.5rem 2rem; }
+.build-panel > .upload { min-height: 18rem; justify-content: center; padding: 3rem 2rem; }
+.tag { font-size: 0.7rem; font-weight: 560; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--ink); color: #fff; }
+@media (max-width: 760px) { .build-options { grid-template-columns: 1fr; } }

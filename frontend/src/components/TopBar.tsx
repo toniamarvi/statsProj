@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { useGames } from "../hooks/games";
 import { Logo } from "./Logo";
@@ -20,8 +21,12 @@ export function TopBar() {
         </span>
       )}
       <nav>
-        <NavLink to="/games/new">New game</NavLink>
-        <NavLink to="/my-team">My Team</NavLink>
+        <NavLink to="/my-team" className="button secondary small">
+          My Team
+        </NavLink>
+        <NavLink to="/games/new" className="button small">
+          <Plus size={15} /> New game
+        </NavLink>
       </nav>
     </header>
   );
