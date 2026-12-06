@@ -21,7 +21,7 @@ export function TopBar() {
         </span>
       )}
       <nav>
-        <NavLink to="/my-team" className="button secondary small">
+        <NavLink to="/my-team" className="button small">
           My Team
         </NavLink>
         <NavLink to="/games/new" className="button small">
