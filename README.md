@@ -90,6 +90,44 @@ Restart the backend after changing `.env`.
 Data lives in `backend/statsproj.db` and evidence stills in `backend/media/`. Delete both to start
 over.
 
+### Share with a teammate (one link from your machine)
+
+The backend also serves the built frontend, so one port runs everything. A free Cloudflare tunnel
+(no account) gives that port a public https link.
+
+1. Build the frontend once (again after pulling frontend changes):
+
+   ```bash
+   cd frontend
+   npm install
+   npm run build
+   ```
+
+2. Start the backend (no `--reload` needed). Open http://localhost:8000 to check it works:
+
+   ```bash
+   cd backend
+   uv run uvicorn app.main:app --port 8000
+   ```
+
+3. In another terminal, install
+   [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+   (`brew install cloudflared` on a Mac, `winget install --id Cloudflare.cloudflared` on Windows) and run:
+
+   ```bash
+   cloudflared tunnel --url http://localhost:8000
+   ```
+
+   It prints a `https://<random-words>.trycloudflare.com` link. Send that to your teammate.
+
+Good to know:
+- The link works only while your laptop, the backend and the tunnel are running. It changes each time
+  you restart the tunnel.
+- Anyone with the link can use the app, including your Gemini key and your saved games. Stop the
+  tunnel (Ctrl+C) when you're done.
+- You and your teammate share one database, so you see the same games.
+- Very large clip uploads can fail through the tunnel; keep clips around a minute.
+
 ## Checks
 
 ```bash
@@ -106,6 +144,7 @@ cd frontend && npm run build
 backend/
   app/
     main.py              FastAPI app, routers, error mapping
+    frontend.py          serves the built frontend (frontend/dist) at / for one-link sharing
     config.py            settings from environment / .env
     db.py                SQLite engine and sessions
     models.py            database tables

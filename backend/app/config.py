@@ -26,5 +26,8 @@ class Settings(BaseSettings):
     nba_season: str = ""
     nba_timeout_sec: int = 30
 
+    # Built frontend served at / when it exists (npm run build), for sharing one link.
+    frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
+
 
 settings = Settings()

@@ -9,6 +9,7 @@ from app import db
 from app.ai import AIError
 from app.config import settings
 from app.errors import BadRequest, Conflict, NotFound
+from app.frontend import mount_frontend
 from app.routers import chat, games, meta, profile
 from app.services import clips as clip_service
 
@@ -50,3 +51,7 @@ app.add_exception_handler(AIError, _error(502))
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# Last, so the catch-all for client routes never shadows the API.
+mount_frontend(app, settings.frontend_dist)
