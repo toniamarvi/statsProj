@@ -140,6 +140,7 @@ export interface ActionCardData {
   evidence: Evidence[];
   /** Plain-language versions for the card face (empty on older reports). */
   headline?: string;
+  key_tendencies?: string[];
   simple?: string;
   simple_counter?: string;
   decoys?: string[];
@@ -187,21 +188,6 @@ export interface ReportData {
   clip_count: number;
   used_nba_stats: boolean;
   needs_roster: boolean;
-}
-
-export interface ShotZone {
-  zone: string;
-  made: number;
-  attempts: number;
-}
-
-export interface ShotChart {
-  player: string;
-  jersey: string;
-  sources: string[];
-  made: number;
-  attempts: number;
-  zones: ShotZone[];
 }
 
 export interface SimOption {
@@ -260,7 +246,6 @@ export interface Dashboard {
   can_build_report: boolean;
   needs_roster: boolean;
   busy: boolean;
-  shot_charts: ShotChart[];
 }
 
 // --- Chat & meta ---------------------------------------------------------------

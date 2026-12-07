@@ -105,7 +105,6 @@ def fetch_stats(team_id: int) -> dict:
     """Season stats for the AI. Partial results are fine; a fully failed fetch raises NBAError."""
     from nba_api.stats.endpoints import (
         leaguedashplayerstats,
-        shotchartdetail,
         synergyplaytypes,
         teamdashlineups,
     )
@@ -118,7 +117,6 @@ def fetch_stats(team_id: int) -> dict:
         "play_types": [],
         "player_play_types": [],
         "lineups": [],
-        "shot_zones": {},
     }
     errors = []
 
@@ -186,21 +184,6 @@ def fetch_stats(team_id: int) -> dict:
     )
     if lineups:
         out["lineups"] = parse.top_lineups(lineups)
-
-    shots = attempt(
-        "shot chart",
-        lambda: _call(
-            lambda: shotchartdetail.ShotChartDetail(
-                team_id=team_id,
-                player_id=0,
-                season_nullable=season,
-                context_measure_simple="FGA",
-                timeout=t,
-            )
-        ),
-    )
-    if shots:
-        out["shot_zones"] = parse.shot_zones(shots)
 
     if not (out["players"] or out["play_types"] or out["lineups"]):
         raise NBAError(errors[0].split(": ", 1)[-1] if errors else "no stats returned")

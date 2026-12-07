@@ -18,7 +18,6 @@ from app.models import Clip, ClipStatus, Game
 from app.services import report as report_service
 from app.services import video
 from app.services.context import clip_context, roster, roster_lines
-from app.shots import clean_zone
 
 log = logging.getLogger(__name__)
 
@@ -140,7 +139,6 @@ def _analyze(session: Session, clip_id: int, ai: AIClient) -> bool:
         clip.possessions = max(draft.possessions, 0)
         clip.team_notes = draft.team_notes[:10]
         clip.observations = _observations(clip, draft.observations, path)
-        clip.shots = _shots(draft.shots)
         clip.status = ClipStatus.done
         return True
     except AIError as exc:
@@ -154,23 +152,6 @@ def _analyze(session: Session, clip_id: int, ai: AIClient) -> bool:
         path.unlink(missing_ok=True)  # the video is never kept after analysis
         session.add(clip)
         session.commit()
-
-
-def _shots(drafts: list) -> list[dict]:
-    """Keep shots in a zone we chart; drop anything the model made up outside them."""
-    out = []
-    for shot in drafts[:80]:
-        zone = clean_zone(shot.zone)
-        if zone:
-            out.append(
-                {
-                    "jersey": shot.player_jersey.strip().lstrip("#"),
-                    "zone": zone,
-                    "made": bool(shot.made),
-                    "timestamp_sec": shot.timestamp_sec,
-                }
-            )
-    return out
 
 
 def _observations(clip: Clip, drafts: list, path: Path) -> list[dict]:

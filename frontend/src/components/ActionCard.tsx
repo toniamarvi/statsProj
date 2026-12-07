@@ -12,6 +12,11 @@ const KIND_LABEL: Record<ActionCardData["kind"], string> = {
 
 const METER_MAX = 12;
 
+/** Older reports have no plain fields: at least drop stat asides like "(13.1 APG)". */
+function dropStats(text: string): string {
+  return text.replace(/\s*\([^)]*\d[^)]*\)/g, "").trim();
+}
+
 function formatTime(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -30,7 +35,8 @@ export function ActionCard({ card, dragHandle }: Props) {
   const [open, setOpen] = useState(false);
   const isPlayer = card.kind === "starter" || card.kind === "bench";
   const name = isPlayer && card.player ? card.player : card.title;
-  const headline = card.headline || card.simple || card.action;
+  const headline = card.headline || card.simple || dropStats(card.tendency || card.action);
+  const tendencies = card.key_tendencies?.length ? card.key_tendencies : [];
   const counter = card.simple_counter || card.counter;
   const plain = headline !== card.action || counter !== card.counter;
   return (
@@ -43,6 +49,13 @@ export function ActionCard({ card, dragHandle }: Props) {
         {dragHandle}
       </header>
       <p className="card-headline">{headline}</p>
+      {tendencies.length > 0 && (
+        <ul className="card-tendencies">
+          {tendencies.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      )}
       <div className="card-counter">
         <span>How to stop it</span>
         <p>{counter}</p>

@@ -32,9 +32,6 @@ Return:
   outcome is what happened (made 3, missed layup, turnover, foul, pass to ..., etc.).
   Use player_jersey "" and player_name "" when the action is team-wide.
 - team_notes: short notes about team-wide tendencies seen in the clip.
-- shots: every opponent field-goal attempt. zone is one of: rim, paint, mid_left, mid_center,
-  mid_right, corner3_left, wing3_left, top3, wing3_right, corner3_right ("left" and "right" as seen
-  by the shooter facing the basket). made is true or false. Use player_jersey "" if you can't tell.
 """
 
 REPORT = """\
@@ -43,15 +40,23 @@ Build the scouting report for this opponent from everything below.
 {context}
 
 Return:
-- summary: two or three sentences: who they are and the biggest things to take away.
+- summary: two or three plain sentences: who they are and the biggest things to take away. No
+  stats or numbers in it.
 - cards: action cards. Each has action (what they run), tendency (what they usually do in it),
   counter (how your coach's team should defend or exploit it), seen and opportunities ("seen 4 of 6
   possessions": seen=4, opportunities=6; use null when you cannot count), confidence (high, medium
   or low; low when based on one clip or a hunch), sources (e.g. "3 clips + season stats") and
   evidence_ids (observation ids like "c3o2" that support the card; empty if from stats only).
+  title: for team and action cards, a plain name a player would understand (e.g. "Late-clock
+  screen play", not "Horns into Spain").
   Every card also has plain-language fields for players who don't know coaching terms. Use no
   jargon (no PPP, drop, ice, hedge, tag, ATO, pick-and-roll) and no numbers in them:
     * headline: the conclusion in a few words, e.g. "Great three-point shooter who loves to drive".
+    * key_tendencies: one to three short phrases: the CORE things this player does most that help
+      them win, the ones to build the defense around, e.g. "Second ball handler, mostly spots up",
+      "Drives in and swings it out to the corner", "Runs a lot of screen plays for himself". Turn
+      numbers into words ("a lot", "most of the time"); never write stats like assists or PPP.
+      Leave out anything minor.
     * simple: ONE short sentence naming the player (last name) saying what they usually do,
       e.g. "Tatum steps back and shoots a three." or "Tatum waits for Queta to roll, then passes
       to him."

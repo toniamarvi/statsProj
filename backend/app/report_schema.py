@@ -32,6 +32,7 @@ class Card(BaseModel):
     evidence: list[Evidence] = Field(default_factory=list)
     # Plain-language fields for the card face and the Live Simulation (older reports lack them).
     headline: str = ""
+    key_tendencies: list[str] = Field(default_factory=list)
     simple: str = ""
     simple_counter: str = ""
     decoys: list[str] = Field(default_factory=list)

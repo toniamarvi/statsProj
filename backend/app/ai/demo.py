@@ -17,7 +17,6 @@ from app.ai.schemas import (
     ReportDraft,
     RosterDraft,
     RosterEntryDraft,
-    ShotDraft,
     TeamTendencies,
 )
 
@@ -28,6 +27,11 @@ STARTER_TEMPLATES = [
         "tendency": "Rejects the screen going left when the big sets it high; pull-up three when you drop.",
         "counter": "Ice ball screens to the sideline; big at the level, no drop. Make him finish over length.",
         "headline": "Scoring guard who likes to go left",
+        "key_tendencies": [
+            "Runs a lot of screen plays for himself",
+            "Waves off the screen and goes left",
+            "Shoots the three if you back off",
+        ],
         "simple": "{n} waves off the screen and drives left.",
         "simple_counter": "Sit on his left hand and make him go right.",
         "decoys": ["{n} uses the screen and passes to the big.", "{n} stops and shoots a three."],
@@ -43,6 +47,7 @@ STARTER_TEMPLATES = [
         "tendency": "Curls hard to the middle off pin-downs; catch-and-shoot when the defender trails.",
         "counter": "Top-lock him and force the backdoor; help early from the nail.",
         "headline": "Great shooter coming off screens",
+        "key_tendencies": ["Runs off screens to get open", "Shoots as soon as he catches it"],
         "simple": "{n} runs off a screen, catches it and shoots right away.",
         "simple_counter": "Stay glued to him and don't let him catch it at the top.",
         "decoys": ["{n} drives all the way to the basket.", "{n} posts up near the basket."],
@@ -61,6 +66,10 @@ STARTER_TEMPLATES = [
         "tendency": "Sets the screen and short-rolls; looks for the weak-side corner when the help tags.",
         "counter": "Hedge and recover; low man tags the roll, X-out to the corner shooter.",
         "headline": "Big man who passes well after he sets a screen",
+        "key_tendencies": [
+            "Sets the screen, catches it in the middle",
+            "Swings it out to the open corner",
+        ],
         "simple": "{n} sets a screen, catches it in the middle and passes to the open corner.",
         "simple_counter": "Step up on him in the middle and have the corner ready to rotate.",
         "decoys": ["{n} shoots a three after the screen.", "{n} drives from the top himself."],
@@ -76,6 +85,10 @@ STARTER_TEMPLATES = [
         "tendency": "Lifts from the corner to the wing on drives and lets it fly on the kick-out.",
         "counter": "No help off this player. Short closeouts with a high hand, run him off the line.",
         "headline": "Spot-up shooter who punishes help",
+        "key_tendencies": [
+            "Waits in the corner, then moves up to the wing",
+            "Shoots the moment the ball comes back out",
+        ],
         "simple": "{n} moves up from the corner and shoots when the ball comes back out.",
         "simple_counter": "Don't leave him to help; run at him with a hand up.",
         "decoys": ["{n} cuts to the basket for a layup.", "{n} drives and passes back out."],
@@ -94,6 +107,7 @@ STARTER_TEMPLATES = [
         "tendency": "Seals deep on the weak side and finishes dump-off passes at the rim.",
         "counter": "Front the post on the strong side; weak-side big stays home, wall up at the rim.",
         "headline": "Strong finisher right at the basket",
+        "key_tendencies": ["Gets deep position near the basket", "Scores off quick passes inside"],
         "simple": "{n} gets deep position near the basket and scores off a quick pass.",
         "simple_counter": "Get in front of him and keep him away from the basket.",
         "decoys": ["{n} steps out and shoots a jumper.", "{n} sets a screen at the top."],
@@ -141,7 +155,6 @@ class DemoAI:
             possessions=3,
             observations=observations,
             team_notes=["Sample: they push pace after defensive rebounds."],
-            shots=_sample_shots(players, length),
         )
 
     def build_report(self, report: ReportInput) -> ReportDraft:
@@ -157,7 +170,7 @@ class DemoAI:
         cards.append(
             CardDraft(
                 kind="action",
-                title="Horns into Spain pick-and-roll",
+                title="Late-clock screen play",
                 player_jersey="",
                 player_name="",
                 action="Horns entry, back screen on the roller's defender",
@@ -169,6 +182,10 @@ class DemoAI:
                 sources=sources,
                 evidence_ids=evidence[:1],
                 headline="Their go-to play when the shot clock runs down",
+                key_tendencies=[
+                    "Their big sets a screen at the top",
+                    "Ends in a lob or a three for the big",
+                ],
                 simple="Their big sets a screen, then gets a lob or steps out for a three.",
                 simple_counter="Switch the screen and keep a defender near the basket for the lob.",
                 decoys=[
@@ -275,6 +292,10 @@ def _team_card(evidence: list[str], sources: str) -> CardDraft:
         sources=sources,
         evidence_ids=evidence,
         headline="Gets physical and crashes the boards against good defenses",
+        key_tendencies=[
+            "Stop shooting threes and attack the basket",
+            "Crash the offensive boards hard",
+        ],
         simple="They stop shooting threes and attack the basket and the offensive boards.",
         simple_counter="Everyone boxes out and helps on post-ups.",
         decoys=["They speed up and shoot quick threes.", "They slow down and run the clock."],
@@ -307,6 +328,7 @@ def _player_card(
         sources=sources,
         evidence_ids=evidence[index % 2 :][:1] if evidence else [],
         headline=t["headline"],
+        key_tendencies=[x.format(n=last) for x in t["key_tendencies"]],
         simple=t["simple"].format(n=last),
         simple_counter=t["simple_counter"],
         decoys=[d.format(n=last) for d in t["decoys"]],
@@ -355,29 +377,3 @@ def _default_plan(starters: list[RosterLine]) -> GamePlan:
 def _profile_fields(profile: dict) -> dict:
     keys = ProfileDraft.model_fields.keys()
     return {k: profile.get(k, [] if k in ("strengths", "weaknesses") else "") for k in keys}
-
-
-_SAMPLE_ZONES = (
-    ("rim", True),
-    ("wing3_left", False),
-    ("mid_right", True),
-    ("corner3_right", True),
-    ("paint", False),
-    ("top3", True),
-    ("rim", True),
-    ("wing3_right", False),
-)
-
-
-def _sample_shots(players: list[RosterLine], length: float) -> list[ShotDraft]:
-    """A spread of sample shots across the roster so shot charts have something to show."""
-    shooters = [p for p in players if p.is_starter] or players
-    return [
-        ShotDraft(
-            timestamp_sec=round(length * (i + 1) / (len(_SAMPLE_ZONES) + 1), 1),
-            player_jersey=shooters[(i * 3) % len(shooters)].jersey,
-            zone=zone,
-            made=made,
-        )
-        for i, (zone, made) in enumerate(_SAMPLE_ZONES)
-    ]

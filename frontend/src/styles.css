@@ -272,6 +272,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* ---- Compact action cards ---- */
 .card-action { font-size: 0.92rem; color: var(--text-2); line-height: 1.45; }
 .card-headline { font-size: 1rem; font-weight: 560; line-height: 1.4; color: var(--text); }
+.card-tendencies { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; font-size: 0.92rem; color: var(--text-2); line-height: 1.4; }
 .card-often { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .card-counter { background: var(--subtle); border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.7rem; }
 .card-counter span { font-size: 0.72rem; color: var(--muted); font-weight: 560; }
@@ -293,15 +294,3 @@ button:disabled { opacity: 0.5; cursor: default; }
 .card-details dt { color: var(--muted); font-size: 0.78rem; }
 .card-details dd { margin: 0; line-height: 1.45; }
 
-/* ---- Shot charts ---- */
-.shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; }
-.shot-chart { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.shot-chart figcaption { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.9rem; }
-.shot-chart svg { width: 100%; height: auto; border-radius: 8px; }
-.sc-floor { fill: var(--surface); }
-.sc-zone { fill: var(--ink); }
-.sc-empty { fill: var(--subtle); }
-.sc-lines { fill: none; stroke: var(--line-strong); stroke-width: 2; }
-.sc-label { fill: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
-.sc-label.on-dark { fill: #fff; }
-.sc-sub { font-size: 20px; font-weight: 500; opacity: 0.8; }

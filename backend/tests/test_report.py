@@ -16,6 +16,7 @@ def card(kind, jersey="", name="", title="t", seen=None, opps=None, ev=(), conf=
         tendency="t",
         counter="c",
         headline="h",
+        key_tendencies=["Swings it to the corner (18 APG)", "Drives a lot"],
         simple="plain",
         simple_counter="stop it",
         decoys=["d1", "d2"],
@@ -146,3 +147,13 @@ def test_context_includes_profile_roster_and_observations(client, session, fake_
     assert "Coach's team: Eagles" in ctx and "Perimeter D" in ctx
     assert "Starters: #30 Stephen Curry" in ctx
     assert "[c1o1]" in ctx
+
+
+def test_card_face_drops_stat_asides():
+    from app.services.report import plain
+
+    assert plain("Swings it to the corner (18 APG)") == "Swings it to the corner"
+    assert plain("Secondary handler (30% of possessions, 1.1 PPP) who spots up") == (
+        "Secondary handler who spots up"
+    )
+    assert plain("Plays hard (always)") == "Plays hard (always)"

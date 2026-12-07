@@ -9,7 +9,6 @@ import { ClipLog } from "../components/ClipLog";
 import { DetailedAnalysis } from "../components/DetailedAnalysis";
 import { GameDateEditor } from "../components/GameDateEditor";
 import { GamePlanPanel } from "../components/GamePlanPanel";
-import { ShotCharts } from "../components/ShotCharts";
 import { UploadBox } from "../components/UploadBox";
 import { useGames } from "../hooks/games";
 import { useDashboard } from "../hooks/useDashboard";
@@ -88,7 +87,6 @@ export function GameDashboard() {
                 <p className="muted">No key cards yet. Add clips or rebuild the report.</p>
               )}
             </section>
-            <ShotCharts charts={data.shot_charts} />
             <GamePlanPanel plan={report.game_plan} />
             <DetailedAnalysis data={report} />
           </>

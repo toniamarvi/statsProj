@@ -155,9 +155,8 @@ function Session({ sim }: { sim: SimData }) {
           <Overlay>
             <h2>Defend {sim.opponent}</h2>
             <p>
-              {sim.scenarios.length} reps from your scouting report. Each play freezes before it breaks: guess
-              what's coming and watch what happens. Then pick how to stop it and see the play again with your
-              defense. Use the mouse or keys 1-3.
+              Guess what they do next, then pick how to stop it and watch the play again. Use the mouse or
+              keys 1-3.
             </p>
             <button onClick={() => go("approach")}>
               Start <ArrowRight size={16} />
@@ -168,7 +167,7 @@ function Session({ sim }: { sim: SimData }) {
         {(phase === "verdict" || phase === "outcome") && <ReadVerdict rep={rep} pick={picks.read} />}
         {phase === "counter" && (
           <Question
-            title={`${rep.counter_question} Pick one, then watch the play again.`}
+            title={rep.counter_question}
             options={rep.counter_options}
             onPick={choose}
           />
@@ -258,21 +257,14 @@ function Result({ rep, picks, onNext, last }: ResultProps) {
         <Mark ok={ok} label="How to stop it" />
       </div>
       <h2>{ok ? "You stopped it." : "They still scored."}</h2>
-      <p>{picked?.result}</p>
-      {!ok && right && (
-        <dl className="sim-answer">
-          <dt>What works</dt>
-          <dd className="strong">{right.text}</dd>
-          {right.result && (
-            <>
-              <dt>Then</dt>
-              <dd>{right.result}</dd>
-            </>
-          )}
-        </dl>
-      )}
-      <p className="hint">
-        {rep.why} · {rep.confidence} confidence
+      <p>
+        {picked?.result}
+        {!ok && right && (
+          <>
+            {" "}
+            <strong>Instead: {right.text}</strong>
+          </>
+        )}
       </p>
       <button onClick={onNext}>
         {last ? "See results" : "Next rep"} <ArrowRight size={16} />

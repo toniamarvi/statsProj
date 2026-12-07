@@ -70,23 +70,6 @@ class NbaStatsRead(BaseModel):
     data: dict | None
 
 
-class ShotZone(BaseModel):
-    zone: str
-    made: int
-    attempts: int
-
-
-class ShotChart(BaseModel):
-    """One starter's shots by zone, from NBA season data and/or analyzed clips."""
-
-    player: str
-    jersey: str
-    sources: list[str]
-    made: int
-    attempts: int
-    zones: list[ShotZone]
-
-
 class Dashboard(BaseModel):
     game: GameRead
     roster: list[PlayerRead]
@@ -97,7 +80,6 @@ class Dashboard(BaseModel):
     can_build_report: bool
     needs_roster: bool
     busy: bool
-    shot_charts: list[ShotChart] = Field(default_factory=list)
 
 
 class SimOption(BaseModel):

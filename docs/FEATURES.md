@@ -42,11 +42,10 @@ and a high/medium/low confidence label.
 - **Other notable actions** the AI finds.
 - Drag to reorder. Order is saved per game. No deleting.
 - Plain words, no numbers on the face: each card names the player ("#3 Jalen Ward"), gives a one-line
-  conclusion ("Scoring guard who likes to go left") and how to stop it in plain words, plus confidence
-  and evidence frames. "Details" holds every number (seen X of Y), the coach's detailed play, tendency
+  conclusion ("Scoring guard who likes to go left"), one to three core tendencies (the things they do
+  most that help them win, e.g. "Drives in and swings it out to the corner"), and how to stop it, plus
+  confidence and evidence frames. Stat asides like "(13.1 APG)" are stripped from the face. "Details" holds every number (seen X of Y), the coach's detailed play, tendency
   and counter, and the sources; the full text lives in Detailed Analysis.
-- **Shot charts** for the five starters: shots by zone (10 zones), darker = more shots, with % made. NBA
-  opponents use NBA.com season shot data; every level adds shots Gemini logs from the clips.
 - The chat and the Film section (add clips, clip log) sit in the right column once the report exists.
 
 ### 5. Detailed Analysis (on request)

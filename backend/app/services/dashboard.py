@@ -14,7 +14,6 @@ from app.schemas import (
 )
 from app.services import clips as clip_service
 from app.services import report as report_service
-from app.services import shot_charts
 from app.services.context import roster
 
 
@@ -46,5 +45,4 @@ def build(session: Session, game: Game) -> Dashboard:
         can_build_report=report_service.can_build(session, game),
         needs_roster=not any(p.is_starter for p in players),
         busy=busy,
-        shot_charts=shot_charts.for_starters(players, clips, stats),
     )

@@ -143,7 +143,7 @@ def to_report_data(
         (starter_reports if is_starter else bench_reports).append(report)
 
     return ReportData(
-        summary=draft.summary,
+        summary=plain(draft.summary),
         cards=team + starters + actions,
         bench_cards=bench,
         starter_reports=starter_reports,
@@ -192,7 +192,8 @@ def _card(d: CardDraft, kind: str, player: Player | None, evidence: dict, keys: 
         confidence=confidence if confidence in ("high", "medium", "low") else "low",
         sources=d.sources,
         evidence=[evidence[i] for i in d.evidence_ids if i in evidence][:MAX_EVIDENCE],
-        headline=d.headline.strip(),
+        headline=plain(d.headline),
+        key_tendencies=[t for t in (plain(x) for x in d.key_tendencies) if t][:3],
         simple=d.simple.strip(),
         simple_counter=d.simple_counter.strip(),
         decoys=[x.strip() for x in d.decoys if x.strip()][:2],
@@ -263,3 +264,11 @@ def update_game_plan(session: Session, game_id: int, plan: GamePlan) -> None:
     report.updated_at = utcnow()
     session.add(report)
     session.commit()
+
+
+_STAT_ASIDE = re.compile(r"\s*\([^)]*\d[^)]*\)")
+
+
+def plain(text: str) -> str:
+    """Card-face text: drop stat asides like "(13.1 APG)" the model slips in despite the prompt."""
+    return _STAT_ASIDE.sub("", text).strip()
