@@ -14,11 +14,19 @@ class ObservationDraft(BaseModel):
     outcome: str
 
 
+class ShotDraft(BaseModel):
+    timestamp_sec: float
+    player_jersey: str
+    zone: str  # rim, paint, mid_left, mid_center, mid_right, corner3_left, wing3_left, top3, ...
+    made: bool
+
+
 class ClipAnalysisDraft(BaseModel):
     summary: str
     possessions: int
     observations: list[ObservationDraft]
     team_notes: list[str]
+    shots: list[ShotDraft]
 
 
 # --- Scouting report -----------------------------------------------------------

@@ -142,3 +142,17 @@ def _round(value, digits: int = 1):
 
 def _pct(value):
     return round(float(value) * 100, 1) if value is not None else None
+
+
+def shot_zones(data: dict) -> dict[str, dict[str, list[int]]]:
+    """ShotChartDetail (one team) -> {player_id: {zone: [made, attempts]}}."""
+    from app.shots import add_shot, nba_zone
+
+    out: dict[str, dict[str, list[int]]] = {}
+    for r in data.get("Shot_Chart_Detail", []):
+        zone = nba_zone(r.get("SHOT_ZONE_BASIC", ""), r.get("SHOT_ZONE_AREA", ""))
+        if zone is None or r.get("PLAYER_ID") is None:
+            continue
+        key = str(r["PLAYER_ID"])
+        out[key] = add_shot(out.get(key, {}), zone, bool(r.get("SHOT_MADE_FLAG")))
+    return out

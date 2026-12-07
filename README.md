@@ -21,6 +21,8 @@ The full feature list, scope and build order are in [`docs/FEATURES.md`](docs/FE
 | 6 | Game Plan | Done |
 | 7 | Chat (assistant coach) with confirm-before-apply changes | Done |
 | 8 | NBA stats layer | Done |
+| 9 | Shot charts for starters (NBA season data + clips) | Done |
+| 10 | Live Simulation: first-person 3D reps from the report | Done |
 
 ![stats.io landing page](docs/screenshots/landing.png)
 

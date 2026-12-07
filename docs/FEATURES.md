@@ -41,6 +41,11 @@ and a high/medium/low confidence label.
 - **Starters (1 card each, 5 total).**
 - **Other notable actions** the AI finds.
 - Drag to reorder. Order is saved per game. No deleting.
+- Kept light on text: each card shows the action, the counter, a "seen X of Y" tick bar, confidence and
+  evidence frames. The tendency and sources open under "Details"; the full text lives in Detailed Analysis.
+- **Shot charts** for the five starters: shots by zone (10 zones), darker = more shots, with % made. NBA
+  opponents use NBA.com season shot data; every level adds shots Gemini logs from the clips.
+- The chat and the Film section (add clips, clip log) sit in the right column once the report exists.
 
 ### 5. Detailed Analysis (on request)
 - **Starter reports:** role, favorite spots, strong hand, shot profile, how to guard.
@@ -64,6 +69,16 @@ and a high/medium/low confidence label.
   (including three-point rate), play-type frequencies, top lineups. `pbpstats` turned out not to be
   needed for these; it can be added later for possession-level detail.
 - Sent to Gemini with any clip analysis, so cards combine season numbers with film.
+
+### 9. Live Simulation (top bar tab, per game)
+- A first-person 3D rep from the defender's view: the opponent runs a play from a Key Analysis card
+  (ball screen, isolation, spot-up, post-up, transition, off a screen), the play freezes, and the player
+  picks what happens next from three of this opponent's real tendencies. The play then breaks, the view
+  sweeps behind the basket to show what happened, and the player picks the counter.
+- Score shows reads and counters; a run ends with an accuracy percentage. Switch games with the game
+  selector to drill a different opponent.
+- Built from the report without an extra AI call. Runs in the browser (three.js); a headset (WebXR) mode
+  is a possible next step.
 
 ## Out of scope
 - Training or fine-tuning models, and accuracy guarantees

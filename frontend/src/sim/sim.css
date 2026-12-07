@@ -1,0 +1,55 @@
+.sim { display: flex; flex-direction: column; gap: 1rem; }
+.sim-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.sim-score { display: flex; gap: 1.25rem; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sim-score strong { color: var(--ink); font-size: 1.25rem; }
+.sim-stage {
+  position: relative; height: min(72vh, 46rem); min-height: 26rem; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--subtle);
+}
+.sim-stage canvas { display: block; }
+.sim-chip {
+  position: absolute; top: 1rem; left: 1rem; padding: 0.35rem 0.75rem; border-radius: 999px;
+  background: rgb(255 255 255 / 0.92); border: 1px solid var(--line); font-size: 0.85rem; font-weight: 520;
+}
+.sim-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.9rem; text-align: center; padding: 2rem; background: rgb(247 248 248 / 0.86);
+  animation: sim-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sim-overlay h2 { font-size: 1.75rem; letter-spacing: -0.025em; }
+.sim-overlay p { max-width: 34rem; color: var(--text-2); }
+.sim-overlay button, .sim-panel > button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.sim-big { font-size: 4.5rem; font-weight: 650; letter-spacing: -0.04em; line-height: 1; color: var(--ink) !important; font-variant-numeric: tabular-nums; }
+.sim-panel {
+  position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); width: min(44rem, calc(100% - 2rem));
+  background: rgb(255 255 255 / 0.97); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem;
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.25); display: flex; flex-direction: column; gap: 0.8rem;
+  animation: sim-up 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sim-panel h2 { font-size: 1.1rem; }
+.sim-panel > button { align-self: flex-end; }
+.sim-options { display: grid; gap: 0.5rem; }
+.sim-option, .sim-option:hover:not(:disabled) {
+  display: flex; align-items: center; gap: 0.75rem; text-align: left; white-space: normal;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); padding: 0.7rem 0.85rem;
+}
+.sim-option:hover:not(:disabled) { border-color: var(--ink); background: var(--subtle); }
+.sim-option kbd {
+  flex-shrink: 0; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 6px;
+  background: var(--ink); color: #fff; font: inherit; font-size: 0.78rem; font-weight: 600;
+}
+.sim-note, .sim-mark { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 560; }
+.sim-note.good, .sim-mark.good { color: var(--ok); }
+.sim-note.bad, .sim-mark.bad { color: var(--err); }
+.sim-marks { display: flex; gap: 0.5rem; }
+.sim-mark { padding: 0.2rem 0.6rem; border-radius: 999px; }
+.sim-mark.good { background: var(--ok-soft); }
+.sim-mark.bad { background: var(--err-soft); }
+.sim-answer { margin: 0; display: grid; grid-template-columns: 7rem 1fr; gap: 0.35rem 0.75rem; }
+.sim-answer dt { color: var(--muted); font-size: 0.85rem; }
+.sim-answer dd { margin: 0; }
+.sim-answer dd.strong { font-weight: 600; }
+.sim-nogl { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+@keyframes sim-in { from { opacity: 0; } }
+@keyframes sim-up { from { opacity: 0; transform: translate(-50%, 12px); } }
+@media (prefers-reduced-motion: reduce) { .sim-overlay, .sim-panel { animation: none; } }

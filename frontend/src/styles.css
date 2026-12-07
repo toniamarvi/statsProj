@@ -217,9 +217,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .plan .matchups { grid-column: 1 / -1; }
 
 /* ---- Chat ---- */
+.side-col { display: flex; flex-direction: column; gap: 1rem; }
+.side-col .film { margin-bottom: 0; }
 .chat {
-  position: sticky; top: 4.5rem;
-  display: flex; flex-direction: column; max-height: calc(100vh - 6rem);
+  display: flex; flex-direction: column; height: 34rem;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
 }
 .chat header { padding: 1rem 1rem 0.6rem; border-bottom: 1px solid var(--line); }
@@ -237,7 +238,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 @media (max-width: 1000px) {
   .dashboard { grid-template-columns: 1fr; }
-  .chat { position: static; max-height: 32rem; }
+  .chat { height: 30rem; }
 }
 @media (max-width: 640px) {
   .grid2, .plan { grid-template-columns: 1fr; }
@@ -267,3 +268,38 @@ button:disabled { opacity: 0.5; cursor: default; }
 .build-panel > .upload { min-height: 18rem; justify-content: center; padding: 3rem 2rem; }
 .tag { font-size: 0.7rem; font-weight: 560; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--ink); color: #fff; }
 @media (max-width: 760px) { .build-options { grid-template-columns: 1fr; } }
+
+/* ---- Compact action cards ---- */
+.card-action { font-size: 0.92rem; color: var(--text-2); line-height: 1.45; }
+.card-counter { background: var(--subtle); border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.7rem; }
+.card-counter span { font-size: 0.72rem; color: var(--muted); font-weight: 560; }
+.card-counter p { font-weight: 600; font-size: 0.95rem; line-height: 1.4; margin-top: 0.1rem; }
+.card-meter { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; }
+.meter { display: inline-flex; gap: 3px; }
+.meter i { width: 8px; height: 14px; border-radius: 2px; background: var(--line); }
+.meter i.on { background: var(--ink); }
+.meter-label { font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.card-meter .confidence { margin-left: auto; }
+.card-more, .card-more:hover:not(:disabled) {
+  align-self: flex-start; background: none; color: var(--muted); padding: 0; font-size: 0.82rem;
+  display: inline-flex; align-items: center; gap: 0.2rem;
+}
+.card-more:hover:not(:disabled) { color: var(--text); }
+.card-more svg { transition: transform 0.2s; }
+.card-more.open svg { transform: rotate(180deg); }
+.card-details { margin: 0; display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.3rem 0.6rem; font-size: 0.88rem; }
+.card-details dt { color: var(--muted); font-size: 0.78rem; }
+.card-details dd { margin: 0; line-height: 1.45; }
+
+/* ---- Shot charts ---- */
+.shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; }
+.shot-chart { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.shot-chart figcaption { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.9rem; }
+.shot-chart svg { width: 100%; height: auto; border-radius: 8px; }
+.sc-floor { fill: var(--surface); }
+.sc-zone { fill: var(--ink); }
+.sc-empty { fill: var(--subtle); }
+.sc-lines { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+.sc-label { fill: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.sc-label.on-dark { fill: #fff; }
+.sc-sub { font-size: 20px; font-weight: 500; opacity: 0.8; }

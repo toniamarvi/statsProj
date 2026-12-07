@@ -70,6 +70,23 @@ class NbaStatsRead(BaseModel):
     data: dict | None
 
 
+class ShotZone(BaseModel):
+    zone: str
+    made: int
+    attempts: int
+
+
+class ShotChart(BaseModel):
+    """One starter's shots by zone, from NBA season data and/or analyzed clips."""
+
+    player: str
+    jersey: str
+    sources: list[str]
+    made: int
+    attempts: int
+    zones: list[ShotZone]
+
+
 class Dashboard(BaseModel):
     game: GameRead
     roster: list[PlayerRead]
@@ -80,6 +97,42 @@ class Dashboard(BaseModel):
     can_build_report: bool
     needs_roster: bool
     busy: bool
+    shot_charts: list[ShotChart] = Field(default_factory=list)
+
+
+class SimOption(BaseModel):
+    id: str
+    text: str
+
+
+class SimScenario(BaseModel):
+    """One Live Simulation rep, built from a Key Analysis card."""
+
+    key: str
+    card_key: str
+    title: str
+    play: str  # pick_and_roll, isolation, spot_up, post_up, transition, off_screen
+    outcome: str  # drive_left, drive_right, pull_up, roll, pop, kick_out, shoot, post_score
+    handler: str  # jersey with the ball
+    screener: str | None
+    you_guard: str  # jersey you (the camera) are guarding
+    question: str
+    options: list[SimOption]
+    answer: str
+    counter_question: str
+    counter_options: list[SimOption]
+    counter_answer: str
+    why: str
+    confidence: str
+
+
+class Simulation(BaseModel):
+    game_id: int
+    opponent: str
+    ready: bool
+    reason: str = ""
+    starters: list[str] = Field(default_factory=list)
+    scenarios: list[SimScenario] = Field(default_factory=list)
 
 
 class CardOrder(BaseModel):

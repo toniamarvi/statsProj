@@ -109,6 +109,8 @@ class Clip(SQLModel, table=True):
     possessions: int = 0
     observations: list[dict] = Field(default_factory=list, sa_column=Column(JSON))
     team_notes: list[str] = Field(default_factory=list, sa_column=Column(JSON))
+    # [{"jersey": "23", "zone": "wing3_left", "made": true, "timestamp_sec": 12.5}]
+    shots: list[dict] | None = Field(default=None, sa_column=Column(JSON))
     created_at: datetime = Field(default_factory=utcnow)
 
 

@@ -9,6 +9,7 @@ import { ClipLog } from "../components/ClipLog";
 import { DetailedAnalysis } from "../components/DetailedAnalysis";
 import { GameDateEditor } from "../components/GameDateEditor";
 import { GamePlanPanel } from "../components/GamePlanPanel";
+import { ShotCharts } from "../components/ShotCharts";
 import { UploadBox } from "../components/UploadBox";
 import { useGames } from "../hooks/games";
 import { useDashboard } from "../hooks/useDashboard";
@@ -87,23 +88,28 @@ export function GameDashboard() {
                 <p className="muted">No key cards yet. Add clips or rebuild the report.</p>
               )}
             </section>
-            <DetailedAnalysis data={report} />
+            <ShotCharts charts={data.shot_charts} />
             <GamePlanPanel plan={report.game_plan} />
-            <section className="section">
-              <div className="section-head">
-                <h2>Film</h2>
-                <span className="hint">
-                  {report.clip_count} clip{report.clip_count === 1 ? "" : "s"} analyzed
-                  {report.used_nba_stats ? " + NBA season stats" : ""}
-                </span>
-              </div>
-              <UploadBox gameId={gameId} optional={!data.clips_required} compact onUploaded={reload} />
-              <ClipLog clips={data.clips} />
-            </section>
+            <DetailedAnalysis data={report} />
           </>
         )}
       </div>
-      {report && <ChatPanel gameId={gameId} enabled onApplied={reload} />}
+      {report && (
+        <aside className="side-col">
+          <ChatPanel gameId={gameId} enabled onApplied={reload} />
+          <section className="section film">
+            <div className="section-head">
+              <h2>Film</h2>
+              <span className="hint">
+                {report.clip_count} clip{report.clip_count === 1 ? "" : "s"}
+                {report.used_nba_stats ? " + NBA stats" : ""}
+              </span>
+            </div>
+            <UploadBox gameId={gameId} optional={!data.clips_required} compact bare onUploaded={reload} />
+            <ClipLog clips={data.clips} />
+          </section>
+        </aside>
+      )}
     </div>
   );
 }

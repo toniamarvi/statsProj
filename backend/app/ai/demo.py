@@ -16,6 +16,7 @@ from app.ai.schemas import (
     ReportDraft,
     RosterDraft,
     RosterEntryDraft,
+    ShotDraft,
     TeamTendencies,
 )
 
@@ -79,6 +80,7 @@ class DemoAI:
             possessions=3,
             observations=observations,
             team_notes=["Sample: they push pace after defensive rebounds."],
+            shots=_sample_shots(players, length),
         )
 
     def build_report(self, report: ReportInput) -> ReportDraft:
@@ -261,3 +263,29 @@ def _default_plan(starters: list[RosterLine]) -> GamePlan:
 def _profile_fields(profile: dict) -> dict:
     keys = ProfileDraft.model_fields.keys()
     return {k: profile.get(k, [] if k in ("strengths", "weaknesses") else "") for k in keys}
+
+
+_SAMPLE_ZONES = (
+    ("rim", True),
+    ("wing3_left", False),
+    ("mid_right", True),
+    ("corner3_right", True),
+    ("paint", False),
+    ("top3", True),
+    ("rim", True),
+    ("wing3_right", False),
+)
+
+
+def _sample_shots(players: list[RosterLine], length: float) -> list[ShotDraft]:
+    """A spread of sample shots across the roster so shot charts have something to show."""
+    shooters = [p for p in players if p.is_starter] or players
+    return [
+        ShotDraft(
+            timestamp_sec=round(length * (i + 1) / (len(_SAMPLE_ZONES) + 1), 1),
+            player_jersey=shooters[(i * 3) % len(shooters)].jersey,
+            zone=zone,
+            made=made,
+        )
+        for i, (zone, made) in enumerate(_SAMPLE_ZONES)
+    ]

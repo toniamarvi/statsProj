@@ -13,12 +13,14 @@ from app.schemas import (
     PlayerIn,
     PlayerRead,
     RosterSuggestion,
+    Simulation,
 )
 from app.services import clips as clip_service
 from app.services import dashboard as dashboard_service
 from app.services import games as game_service
 from app.services import nba_stats as stats_service
 from app.services import report as report_service
+from app.services import simulation as simulation_service
 from app.services.context import roster
 
 router = APIRouter(prefix="/api/games", tags=["Games"])
@@ -46,6 +48,11 @@ def update_game(game_id: int, data: GameCreate, session: Session = Depends(get_s
 @router.get("/{game_id}/dashboard", response_model=Dashboard)
 def dashboard(game_id: int, session: Session = Depends(get_session)):
     return dashboard_service.build(session, game_service.get_game(session, game_id))
+
+
+@router.get("/{game_id}/simulation", response_model=Simulation)
+def simulation(game_id: int, session: Session = Depends(get_session)):
+    return simulation_service.build(session, game_service.get_game(session, game_id))
 
 
 # --- roster ---------------------------------------------------------------------------------

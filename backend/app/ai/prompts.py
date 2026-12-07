@@ -31,6 +31,9 @@ Return:
   outcome is what happened (made 3, missed layup, turnover, foul, pass to ..., etc.).
   Use player_jersey "" and player_name "" when the action is team-wide.
 - team_notes: short notes about team-wide tendencies seen in the clip.
+- shots: every opponent field-goal attempt. zone is one of: rim, paint, mid_left, mid_center,
+  mid_right, corner3_left, wing3_left, top3, wing3_right, corner3_right ("left" and "right" as seen
+  by the shooter facing the basket). made is true or false. Use player_jersey "" if you can't tell.
 """
 
 REPORT = """\

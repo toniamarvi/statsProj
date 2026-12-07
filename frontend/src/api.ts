@@ -8,6 +8,7 @@ import type {
   Player,
   PlayerInput,
   RosterSuggestion,
+  Simulation,
   TeamProfile,
   TeamProfileInput,
 } from "./types";
@@ -78,6 +79,7 @@ export const api = {
   updateGame: (id: number, input: GameInput) =>
     request<Game>(`/api/games/${id}`, json("PUT", input)),
   dashboard: (id: number) => request<Dashboard>(`/api/games/${id}/dashboard`),
+  simulation: (id: number) => request<Simulation>(`/api/games/${id}/simulation`),
 
   getRoster: (id: number) => request<Player[]>(`/api/games/${id}/roster`),
   saveRoster: (id: number, players: PlayerInput[]) =>

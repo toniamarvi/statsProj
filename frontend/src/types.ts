@@ -180,6 +180,65 @@ export interface ReportData {
   needs_roster: boolean;
 }
 
+export interface ShotZone {
+  zone: string;
+  made: number;
+  attempts: number;
+}
+
+export interface ShotChart {
+  player: string;
+  jersey: string;
+  sources: string[];
+  made: number;
+  attempts: number;
+  zones: ShotZone[];
+}
+
+export interface SimOption {
+  id: string;
+  text: string;
+}
+
+export type SimPlay = "pick_and_roll" | "isolation" | "spot_up" | "post_up" | "transition" | "off_screen";
+export type SimOutcome =
+  | "drive_left"
+  | "drive_right"
+  | "pull_up"
+  | "roll"
+  | "pop"
+  | "kick_out"
+  | "shoot"
+  | "post_score";
+
+export interface SimScenario {
+  key: string;
+  card_key: string;
+  title: string;
+  play: SimPlay;
+  outcome: SimOutcome;
+  handler: string;
+  screener: string | null;
+  you_guard: string;
+  question: string;
+  options: SimOption[];
+  answer: string;
+  counter_question: string;
+  counter_options: SimOption[];
+  counter_answer: string;
+  why: string;
+  confidence: Confidence;
+}
+
+export interface Simulation {
+  game_id: number;
+  opponent: string;
+  ready: boolean;
+  reason: string;
+  starters: string[];
+  scenarios: SimScenario[];
+}
+
 export interface Dashboard {
   game: Game;
   roster: Player[];
@@ -190,6 +249,7 @@ export interface Dashboard {
   can_build_report: boolean;
   needs_roster: boolean;
   busy: boolean;
+  shot_charts: ShotChart[];
 }
 
 // --- Chat & meta ---------------------------------------------------------------

@@ -9,6 +9,7 @@ export function GameSelector() {
   const { games, status } = useGames();
   const navigate = useNavigate();
   const match = useMatch("/games/:id/*");
+  const inSim = useMatch("/games/:id/simulate") !== null;
   const current = match?.params.id ?? "";
 
   if (status === "loading") {
@@ -20,7 +21,13 @@ export function GameSelector() {
       className="game-select"
       aria-label="Select game"
       value={current && current !== "new" ? current : ""}
-      onChange={(e) => navigate(e.target.value === "new" ? "/games/new" : `/games/${e.target.value}`)}
+      onChange={(e) =>
+        navigate(
+          e.target.value === "new"
+            ? "/games/new"
+            : `/games/${e.target.value}${inSim ? "/simulate" : ""}`,
+        )
+      }
     >
       <option value="" disabled>
         {games.length ? "Select a game…" : "No games yet"}
