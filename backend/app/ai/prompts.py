@@ -60,6 +60,11 @@ Return:
     * decoys: two sentences in the same style about the same player that sound believable but are
       NOT what they usually do.
     * counter_decoys: two believable but wrong ways to defend it, same style.
+    * counter_result: ONE sentence on what happens when you defend it the right way, e.g.
+      "Tatum can't get to his left, so he has to pass it back out."
+    * counter_decoy_results: for EACH counter_decoy, in the same order, ONE sentence on why it
+      still fails against this player, ending in what they usually do (simple), e.g. "He
+      shoots from high above his head, so he gets the three off over you anyway."
   Keep action, tendency and counter as the detailed coach version (numbers and terms are fine).
   Required cards:
     * exactly one kind="team" card: how this opponent plays against teams like your coach's team.

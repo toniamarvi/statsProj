@@ -20,6 +20,8 @@ def card(kind, jersey="", name="", title="t", seen=None, opps=None, ev=(), conf=
         simple_counter="stop it",
         decoys=["d1", "d2"],
         counter_decoys=["c1", "c2"],
+        counter_result="stopped",
+        counter_decoy_results=["r1", "r2"],
         seen=seen,
         opportunities=opps,
         confidence=conf,

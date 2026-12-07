@@ -29,6 +29,9 @@ def test_reps_ask_tendency_then_counter(client, session, fake_ai):
         )
         assert right == card["simple"]
         assert counter == card["simple_counter"]
+        assert all(o["result"] for o in rep["counter_options"])
+        right_counter = next(o for o in rep["counter_options"] if o["id"] == rep["counter_answer"])
+        assert right_counter["result"] == card["counter_result"]
         assert all(len(o["text"]) < 120 for o in rep["options"] + rep["counter_options"])
         assert len({o["text"] for o in rep["options"]}) == len(rep["options"]) >= 2
         assert rep["you_guard"] in (rep["handler"], rep["screener"])
@@ -75,3 +78,6 @@ def test_old_reports_fall_back_to_plain_named_answers():
     assert right == "Ward drives left to the basket."
     assert "Cole (#11)" in rep.question and "Ward (#3)" in rep.question
     assert all("Ward" in o.text for o in rep.options)
+    stop = next(o for o in rep.counter_options if o.id == rep.counter_answer)
+    assert stop.result == "Ward can't get past you, so he has to pass it back out."
+    assert all(o.result.startswith("Ward still") for o in rep.counter_options if o is not stop)

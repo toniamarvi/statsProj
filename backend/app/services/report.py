@@ -197,6 +197,8 @@ def _card(d: CardDraft, kind: str, player: Player | None, evidence: dict, keys: 
         simple_counter=d.simple_counter.strip(),
         decoys=[x.strip() for x in d.decoys if x.strip()][:2],
         counter_decoys=[x.strip() for x in d.counter_decoys if x.strip()][:2],
+        counter_result=d.counter_result.strip(),
+        counter_decoy_results=[x.strip() for x in d.counter_decoy_results][:2],
     )
 
 

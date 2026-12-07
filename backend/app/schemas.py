@@ -103,6 +103,7 @@ class Dashboard(BaseModel):
 class SimOption(BaseModel):
     id: str
     text: str
+    result: str = ""  # counter options: what happens on the replay if you pick this
 
 
 class SimScenario(BaseModel):

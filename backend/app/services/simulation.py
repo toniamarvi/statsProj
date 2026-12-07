@@ -31,6 +31,28 @@ OUTCOME_TEXT = {
     "post_score": "{n} backs you down and scores near the basket.",
 }
 
+# What you see on the replay when your counter is right (STOP) or wrong (FAIL).
+STOP_TEXT = {
+    "drive_left": "{n} can't get past you, so he has to pass it back out.",
+    "drive_right": "{n} can't get past you, so he has to pass it back out.",
+    "pull_up": "You're right on him, so {n} can't get a clean shot and passes it out.",
+    "roll": "{s} is covered rolling to the basket, so {n} has to pass it back out.",
+    "pop": "{s} is covered when he steps out, so there's no open shot.",
+    "kick_out": "The shooter is covered, so the ball goes back out to the top.",
+    "shoot": "You're on {n} when he catches it, so he can't shoot.",
+    "post_score": "{n} can't get close to the basket, so he passes it back out.",
+}
+FAIL_TEXT = {
+    "drive_left": "{n} still gets past you and scores at the basket.",
+    "drive_right": "{n} still gets past you and scores at the basket.",
+    "pull_up": "{n} still has room, so he stops and makes the jumper.",
+    "roll": "{s} is still open rolling to the basket and scores.",
+    "pop": "{s} is still open when he steps out and makes the shot.",
+    "kick_out": "The shooter is still open and makes it.",
+    "shoot": "{n} still gets the shot off and makes it.",
+    "post_score": "{n} still backs you down and scores near the basket.",
+}
+
 # Outcomes that make believable wrong answers for each play.
 PLAY_OUTCOMES = {
     "pick_and_roll": ["pull_up", "roll", "pop", "drive_left", "drive_right", "kick_out"],
@@ -118,7 +140,10 @@ def _scenario(
         other = [c for c in dict.fromkeys(counters) if c != counter]
         rng.shuffle(other)
         decoys = (decoys + other + FALLBACK_COUNTERS)[:2]
-    counter_options = _shuffle(rng, counter, decoys)
+    results = dict(zip(card.counter_decoys, card.counter_decoy_results))
+    results = {d: results.get(d) or FAIL_TEXT[outcome].format(n=n, s=s) for d in decoys}
+    results[counter] = card.counter_result or STOP_TEXT[outcome].format(n=n, s=s)
+    counter_options = _shuffle(rng, counter, decoys, results)
 
     return SimScenario(
         key=f"sim:{card.key}",
@@ -205,10 +230,13 @@ def _why(card: Card) -> str:
     return card.sources or "From the scouting report"
 
 
-def _shuffle(rng: random.Random, right: str, wrong: list[str]) -> list[SimOption]:
+def _shuffle(
+    rng: random.Random, right: str, wrong: list[str], results: dict[str, str] | None = None
+) -> list[SimOption]:
     texts = [right, *[w for w in dict.fromkeys(wrong) if w != right]]
     rng.shuffle(texts)
-    return [SimOption(id="abc"[i], text=t) for i, t in enumerate(texts)]
+    results = results or {}
+    return [SimOption(id="abc"[i], text=t, result=results.get(t, "")) for i, t in enumerate(texts)]
 
 
 def _id_of(options: list[SimOption], text: str) -> str:

@@ -207,6 +207,8 @@ export interface ShotChart {
 export interface SimOption {
   id: string;
   text: string;
+  /** Counter options: what happens on the replay if you pick this. */
+  result?: string;
 }
 
 export type SimPlay = "pick_and_roll" | "isolation" | "spot_up" | "post_up" | "transition" | "off_screen";

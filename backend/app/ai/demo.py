@@ -32,6 +32,11 @@ STARTER_TEMPLATES = [
         "simple_counter": "Sit on his left hand and make him go right.",
         "decoys": ["{n} uses the screen and passes to the big.", "{n} stops and shoots a three."],
         "counter_decoys": ["Back off and give him room.", "Send a second defender at him."],
+        "counter_result": "{n} can't get to his left, so he has to pass it back out.",
+        "counter_decoy_results": [
+            "With all that room, {n} still gets to his left and scores.",
+            "{n} goes left before the second defender gets there and scores.",
+        ],
     },
     {
         "action": "Pin-down / flare",
@@ -45,6 +50,11 @@ STARTER_TEMPLATES = [
             "Go under the screen and wait for him.",
             "Leave him to help on the ball.",
         ],
+        "counter_result": "{n} can't catch it where he wants, so they have to start over.",
+        "counter_decoy_results": [
+            "Going under gives {n} room, and he makes the shot right away.",
+            "Nobody is near {n} when he catches it, and he makes the shot.",
+        ],
     },
     {
         "action": "Short roll",
@@ -55,6 +65,11 @@ STARTER_TEMPLATES = [
         "simple_counter": "Step up on him in the middle and have the corner ready to rotate.",
         "decoys": ["{n} shoots a three after the screen.", "{n} drives from the top himself."],
         "counter_decoys": ["Stay home and let him catch it.", "Switch a guard onto him."],
+        "counter_result": "{n} catches it with a defender in his face and the corner is covered, so they reset.",
+        "counter_decoy_results": [
+            "{n} catches it in the middle with time and finds the open corner.",
+            "{n} passes over the smaller guard to the open corner.",
+        ],
     },
     {
         "action": "Corner spot-up",
@@ -68,6 +83,11 @@ STARTER_TEMPLATES = [
             "Help on the drive and recover late.",
             "Give him space and guard the drive.",
         ],
+        "counter_result": "{n} is covered when the ball comes out, so there's no open shot.",
+        "counter_decoy_results": [
+            "You're too late getting back, and {n} makes the three.",
+            "With space, {n} doesn't need to drive; he just shoots and makes it.",
+        ],
     },
     {
         "action": "Post seal / dump-off",
@@ -80,6 +100,11 @@ STARTER_TEMPLATES = [
         "counter_decoys": [
             "Play behind him and let him catch it.",
             "Leave him to guard a shooter.",
+        ],
+        "counter_result": "{n} can't get the ball near the basket, so the pass goes back out.",
+        "counter_decoy_results": [
+            "{n} catches it right under the basket and scores.",
+            "Nobody is near the basket, and {n} scores off a quick pass.",
         ],
     },
 ]
@@ -151,6 +176,11 @@ class DemoAI:
                     "They pass it inside early.",
                 ],
                 counter_decoys=["Fight over every screen.", "Back off and protect the paint."],
+                counter_result="Nobody gets a lob or an open three, so they run out of time.",
+                counter_decoy_results=[
+                    "Fighting over the screen leaves the big wide open for the lob.",
+                    "Backing off lets the big step out and make the three.",
+                ],
             )
         )
         reports = [_player_report(p) for p in starters + bench]
@@ -249,6 +279,11 @@ def _team_card(evidence: list[str], sources: str) -> CardDraft:
         simple_counter="Everyone boxes out and helps on post-ups.",
         decoys=["They speed up and shoot quick threes.", "They slow down and run the clock."],
         counter_decoys=["Send everyone back on defense.", "Switch every screen."],
+        counter_result="They get one shot and no second chances.",
+        counter_decoy_results=[
+            "Nobody boxes out, so they grab the miss and score.",
+            "Switching puts a small guard on their big, and he scores inside.",
+        ],
     )
 
 
@@ -276,6 +311,8 @@ def _player_card(
         simple_counter=t["simple_counter"],
         decoys=[d.format(n=last) for d in t["decoys"]],
         counter_decoys=list(t["counter_decoys"]),
+        counter_result=t["counter_result"].format(n=last),
+        counter_decoy_results=[d.format(n=last) for d in t["counter_decoy_results"]],
     )
 
 

@@ -49,7 +49,18 @@
 .sim-answer dt { color: var(--muted); font-size: 0.85rem; }
 .sim-answer dd { margin: 0; }
 .sim-answer dd.strong { font-weight: 600; }
+.sim-banner {
+  position: absolute; top: 3.6rem; left: 1rem; max-width: min(40rem, calc(100% - 2rem));
+  display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.6rem 0.9rem; border-radius: 10px;
+  background: rgb(255 255 255 / 0.95); border: 1px solid var(--line); font-size: 0.95rem; line-height: 1.4;
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.25); animation: sim-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sim-banner svg { flex-shrink: 0; margin-top: 0.15rem; }
+.sim-banner.good { border-color: var(--ok); }
+.sim-banner.good svg, .sim-banner.good strong { color: var(--ok); }
+.sim-banner.bad { border-color: var(--err); }
+.sim-banner.bad svg, .sim-banner.bad strong { color: var(--err); }
 .sim-nogl { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 @keyframes sim-in { from { opacity: 0; } }
 @keyframes sim-up { from { opacity: 0; transform: translate(-50%, 12px); } }
-@media (prefers-reduced-motion: reduce) { .sim-overlay, .sim-panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sim-overlay, .sim-panel, .sim-banner { animation: none; } }

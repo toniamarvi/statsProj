@@ -36,6 +36,8 @@ class Card(BaseModel):
     simple_counter: str = ""
     decoys: list[str] = Field(default_factory=list)
     counter_decoys: list[str] = Field(default_factory=list)
+    counter_result: str = ""
+    counter_decoy_results: list[str] = Field(default_factory=list)
 
 
 class PlayerReport(BaseModel):

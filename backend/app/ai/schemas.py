@@ -50,6 +50,8 @@ class CardDraft(BaseModel):
     simple_counter: str  # one plain sentence: how to stop it
     decoys: list[str]  # two believable plain sentences that are NOT what they usually do
     counter_decoys: list[str]  # two believable plain counters that are wrong for this
+    counter_result: str  # one plain sentence: what happens when you defend it the right way
+    counter_decoy_results: list[str]  # for each counter_decoy, why it still fails, in order
 
 
 class PlayerReportDraft(BaseModel):

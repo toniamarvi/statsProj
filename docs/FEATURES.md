@@ -77,8 +77,11 @@ and a high/medium/low confidence label.
   (ball screen, isolation, spot-up, post-up, transition, off a screen), the play freezes, and the player
   picks what happens next. Questions and answers are one plain sentence that names the player ("Cole (#11)
   comes up to set a screen on you for Ward (#3). What happens next?" / "Ward waves off the screen and
-  drives left."). The play then breaks, the view sweeps behind the basket to show what happened, and the
-  player picks how to stop it.
+  drives left.").
+- The flow: (1) guess the read and see right or wrong; (2) the play breaks and you watch what they
+  really do; (3) pick how to stop it and the play runs again with your defense. A right counter cuts the
+  play off and the ball goes back out; a wrong one gets scored on, with one sentence on why (e.g. "With
+  all that room, Ward still gets to his left and scores."), plus what works instead.
 - You stand where a real defender stands, between your man and the basket. A ball screen comes up at
   your shoulder, from your side, the way it does in a game. Cards about a screener put you on the screener.
 - Score shows reads and counters; a run ends with an accuracy percentage. Switch games with the game

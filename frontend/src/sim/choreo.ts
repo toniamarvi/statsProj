@@ -107,8 +107,11 @@ const TRANSITION_START: XZ[] = [
   [1, 14.5],
 ];
 
-/** Positions and ball path for one rep, approach then outcome. */
-export function buildChoreo(s: SimScenario, starters: string[]): Choreo {
+/**
+ * Positions and ball path for one rep, approach then outcome.
+ * stopped: the replay after a right counter; the play gets cut off and the ball goes back out.
+ */
+export function buildChoreo(s: SimScenario, starters: string[], stopped = false): Choreo {
   const setup = SETUPS[s.play];
   const pool = starters.filter((j) => j !== s.handler && j !== s.screener);
   const take = () => pool.shift() ?? "";
@@ -130,7 +133,9 @@ export function buildChoreo(s: SimScenario, starters: string[]): Choreo {
       : [{ t0: 0, t1: T1, kind: "hold", actor: 0 }];
 
   const end = sample(offense[0].keys, T1);
-  addOutcome(s.outcome, { offense, ball, end, screener, receiver: kickTarget(offense) });
+  const ctx = { offense, ball, end, screener, receiver: kickTarget(offense) };
+  if (stopped) addStopped(s.outcome, ctx, outlet(offense, screener));
+  else addOutcome(s.outcome, ctx);
   // Screener cards put you on the screener; otherwise you guard the ball.
   const subject = screener >= 0 && s.you_guard === s.screener ? screener : 0;
   return { offense, subject, screener, ball };
@@ -198,6 +203,38 @@ function addOutcome(outcome: SimOutcome, c: OutcomeCtx) {
       shot(1.2, 1.8, 0);
       break;
   }
+}
+
+/** The play starts the same way but goes nowhere: a short step, then the ball goes back out. */
+function addStopped(outcome: SimOutcome, c: OutcomeCtx, out: number) {
+  const at = (dt: number) => T1 + dt;
+  const [x, z] = c.end;
+  const subject = c.offense[0].keys;
+  subject.push([at(0.05), x, z]);
+  const side = outcome === "drive_left" ? -0.6 : outcome === "drive_right" ? 0.6 : 0.3;
+  subject.push([at(0.7), x + side, z - 0.5], [at(1.4), x + side * 0.5, z + 0.3]);
+  if ((outcome === "roll" || outcome === "pop") && c.screener >= 0) {
+    const sk = c.offense[c.screener].keys;
+    const [sx, sz] = sample(sk, T1);
+    sk.push([at(0.2), sx, sz], [at(1.2), sx * 0.5, sz - 1.6]); // goes, but he's covered
+  }
+  c.ball.push(
+    { t0: at(0), t1: at(1.2), kind: "hold", actor: 0 },
+    { t0: at(1.2), t1: at(1.7), kind: "pass", from: 0, to: out },
+    { t0: at(1.7), t1: at(OUTCOME_SEC), kind: "hold", actor: out },
+  );
+}
+
+/** Where the ball goes when the play is stopped: the teammate farthest from the basket. */
+function outlet(offense: Actor[], screener: number): number {
+  let best = 1;
+  let far = -Infinity;
+  offense.forEach((a, i) => {
+    if (i === 0 || i === screener) return;
+    const z = sample(a.keys, T1)[1];
+    if (z > far) [best, far] = [i, z];
+  });
+  return best;
 }
 
 /** The open shooter for a kick-out: the teammate farthest from the ball, nearest the baseline. */
