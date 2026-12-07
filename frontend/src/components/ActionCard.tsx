@@ -23,27 +23,31 @@ interface Props {
 }
 
 /**
- * The play and the counter up front, how often as a bar, evidence as frames.
- * The tendency and sources sit behind "Details" so the dashboard stays light.
+ * The face says who and the plain conclusion ("Ward drives left"), then how to stop it.
+ * Every number, the coach's detailed read and the sources sit behind "Details".
  */
 export function ActionCard({ card, dragHandle }: Props) {
   const [open, setOpen] = useState(false);
+  const isPlayer = card.kind === "starter" || card.kind === "bench";
+  const name = isPlayer && card.player ? card.player : card.title;
+  const headline = card.headline || card.simple || card.action;
+  const counter = card.simple_counter || card.counter;
+  const plain = headline !== card.action || counter !== card.counter;
   return (
     <article className={`action-card ${card.kind}`}>
       <header>
         <div>
           <span className="kind">{KIND_LABEL[card.kind]}</span>
-          <h3>{card.title}</h3>
+          <h3>{name}</h3>
         </div>
         {dragHandle}
       </header>
-      <p className="card-action">{card.action}</p>
+      <p className="card-headline">{headline}</p>
       <div className="card-counter">
-        <span>Counter</span>
-        <p>{card.counter}</p>
+        <span>How to stop it</span>
+        <p>{counter}</p>
       </div>
       <div className="card-meter">
-        <Meter seen={card.seen} of={card.opportunities} />
         <ConfidenceBadge level={card.confidence} />
       </div>
       {card.evidence.some((e) => e.frame_url) && (
@@ -70,8 +74,34 @@ export function ActionCard({ card, dragHandle }: Props) {
       </button>
       {open && (
         <dl className="card-details">
-          <dt>Tendency</dt>
-          <dd>{card.tendency}</dd>
+          <dt>How often</dt>
+          <dd className="card-often">
+            <Meter seen={card.seen} of={card.opportunities} />
+          </dd>
+          {isPlayer && !name.includes(card.title) && (
+            <>
+              <dt>Role</dt>
+              <dd>{card.title}</dd>
+            </>
+          )}
+          {plain && (
+            <>
+              <dt>The play</dt>
+              <dd>{card.action}</dd>
+            </>
+          )}
+          {card.tendency && (
+            <>
+              <dt>Tendency</dt>
+              <dd>{card.tendency}</dd>
+            </>
+          )}
+          {plain && (
+            <>
+              <dt>Coach's counter</dt>
+              <dd>{card.counter}</dd>
+            </>
+          )}
           {card.sources && (
             <>
               <dt>Evidence</dt>
@@ -97,7 +127,7 @@ function Meter({ seen, of }: { seen: number | null; of: number | null }) {
         ))}
       </span>
       <span className="meter-label">
-        {seen}/{of}
+        Seen in {seen} of {of} possessions
       </span>
     </>
   );

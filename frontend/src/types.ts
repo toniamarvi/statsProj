@@ -57,6 +57,9 @@ export const LEVEL_LABELS: Record<Level, string> = {
   other: "Other",
 };
 
+/** Levels offered when creating a game; older games may still carry the others. */
+export const NEW_GAME_LEVELS: Level[] = ["nba", "high_school"];
+
 export interface GameInput {
   opponent: string;
   level: Level;
@@ -135,6 +138,12 @@ export interface ActionCardData {
   confidence: Confidence;
   sources: string;
   evidence: Evidence[];
+  /** Plain-language versions for the card face (empty on older reports). */
+  headline?: string;
+  simple?: string;
+  simple_counter?: string;
+  decoys?: string[];
+  counter_decoys?: string[];
 }
 
 export interface PlayerReport {

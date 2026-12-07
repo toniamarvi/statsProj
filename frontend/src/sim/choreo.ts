@@ -25,6 +25,7 @@ export interface Actor {
 export interface Choreo {
   offense: Actor[];
   subject: number; // index of the player you guard
+  screener: number; // index of the screener, -1 if none
   ball: BallSeg[];
 }
 
@@ -56,11 +57,17 @@ interface Setup {
   others: XZ[];
 }
 
+// Ball screen: the handler stops at HANDLER_END and you (the camera) stand a step toward the rim.
+// The screener walks up from your right and plants at your right shoulder, just ahead of you,
+// so it appears beside you the way a real screen does, not out in front.
+const HANDLER_END: XZ = [0, 8.8];
+const SCREEN_SPOT: XZ = [HANDLER_END[0] - 0.9, HANDLER_END[1] - 0.55];
+
 const SETUPS: Record<SimPlay, Setup> = {
   pick_and_roll: {
-    subject: run([0, [0, 13.6]], [T1 - 0.4, [0, 8.8]]),
-    screener: run([0, SPOT.elbowR], [1.4, SPOT.elbowR], [T1 - 0.2, [0.95, 8.0]]),
-    others: [SPOT.wingL, SPOT.cornerL, SPOT.cornerR],
+    subject: run([0, [0, 13.6]], [T1 - 0.4, HANDLER_END]),
+    screener: run([0, [-3.6, 5.6]], [1.0, [-3.6, 5.6]], [T1 - 0.9, [-1.6, 7.2]], [T1 - 0.2, SCREEN_SPOT]),
+    others: [SPOT.wingR, SPOT.cornerL, SPOT.cornerR],
   },
   isolation: {
     subject: run([0, [0, 13.6]], [T1 - 0.3, [2.4, 8.3]]),
@@ -124,7 +131,9 @@ export function buildChoreo(s: SimScenario, starters: string[]): Choreo {
 
   const end = sample(offense[0].keys, T1);
   addOutcome(s.outcome, { offense, ball, end, screener, receiver: kickTarget(offense) });
-  return { offense, subject: 0, ball };
+  // Screener cards put you on the screener; otherwise you guard the ball.
+  const subject = screener >= 0 && s.you_guard === s.screener ? screener : 0;
+  return { offense, subject, screener, ball };
 }
 
 interface OutcomeCtx {
@@ -168,7 +177,7 @@ function addOutcome(outcome: SimOutcome, c: OutcomeCtx) {
       shot(1.9, 2.4, screener);
       break;
     case "pop":
-      c.offense[screener].keys.push([at(0.2), ...sample(c.offense[screener].keys, T1)], [at(1.0), 3.4, 8.3]);
+      c.offense[screener].keys.push([at(0.2), ...sample(c.offense[screener].keys, T1)], [at(1.0), -3.4, 8.3]);
       hold(0, 0.9, 0);
       pass(0.9, 1.4, 0, screener);
       shot(1.6, 2.6, screener);

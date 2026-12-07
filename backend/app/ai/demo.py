@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (sample report text reads better unwrapped)
 """Demo AI: realistic sample output with no API key, so the whole app can be clicked through.
 
 The text is generic sample content built from the roster. It is not real analysis of the film.
@@ -20,32 +21,67 @@ from app.ai.schemas import (
     TeamTendencies,
 )
 
+# Detailed coach version + plain version ({n} = the player's last name) for each sample starter.
 STARTER_TEMPLATES = [
-    (
-        "Ball screen, high",
-        "Rejects the screen going left when the big sets it high; pull-up three when you drop.",
-        "Ice ball screens to the sideline; big at the level, no drop. Make him finish over length.",
-    ),
-    (
-        "Pin-down / flare",
-        "Curls hard to the middle off pin-downs; catch-and-shoot when the defender trails.",
-        "Top-lock him and force the backdoor; help early from the nail.",
-    ),
-    (
-        "Short roll",
-        "Sets the screen and short-rolls; looks for the weak-side corner when the help tags.",
-        "Hedge and recover; low man tags the roll, X-out to the corner shooter.",
-    ),
-    (
-        "Corner spot-up",
-        "Lifts from the corner to the wing on drives and lets it fly on the kick-out.",
-        "No help off this player. Short closeouts with a high hand, run him off the line.",
-    ),
-    (
-        "Post seal / dump-off",
-        "Seals deep on the weak side and finishes dump-off passes at the rim.",
-        "Front the post on the strong side; weak-side big stays home, wall up at the rim.",
-    ),
+    {
+        "action": "Ball screen, high",
+        "tendency": "Rejects the screen going left when the big sets it high; pull-up three when you drop.",
+        "counter": "Ice ball screens to the sideline; big at the level, no drop. Make him finish over length.",
+        "headline": "Scoring guard who likes to go left",
+        "simple": "{n} waves off the screen and drives left.",
+        "simple_counter": "Sit on his left hand and make him go right.",
+        "decoys": ["{n} uses the screen and passes to the big.", "{n} stops and shoots a three."],
+        "counter_decoys": ["Back off and give him room.", "Send a second defender at him."],
+    },
+    {
+        "action": "Pin-down / flare",
+        "tendency": "Curls hard to the middle off pin-downs; catch-and-shoot when the defender trails.",
+        "counter": "Top-lock him and force the backdoor; help early from the nail.",
+        "headline": "Great shooter coming off screens",
+        "simple": "{n} runs off a screen, catches it and shoots right away.",
+        "simple_counter": "Stay glued to him and don't let him catch it at the top.",
+        "decoys": ["{n} drives all the way to the basket.", "{n} posts up near the basket."],
+        "counter_decoys": [
+            "Go under the screen and wait for him.",
+            "Leave him to help on the ball.",
+        ],
+    },
+    {
+        "action": "Short roll",
+        "tendency": "Sets the screen and short-rolls; looks for the weak-side corner when the help tags.",
+        "counter": "Hedge and recover; low man tags the roll, X-out to the corner shooter.",
+        "headline": "Big man who passes well after he sets a screen",
+        "simple": "{n} sets a screen, catches it in the middle and passes to the open corner.",
+        "simple_counter": "Step up on him in the middle and have the corner ready to rotate.",
+        "decoys": ["{n} shoots a three after the screen.", "{n} drives from the top himself."],
+        "counter_decoys": ["Stay home and let him catch it.", "Switch a guard onto him."],
+    },
+    {
+        "action": "Corner spot-up",
+        "tendency": "Lifts from the corner to the wing on drives and lets it fly on the kick-out.",
+        "counter": "No help off this player. Short closeouts with a high hand, run him off the line.",
+        "headline": "Spot-up shooter who punishes help",
+        "simple": "{n} moves up from the corner and shoots when the ball comes back out.",
+        "simple_counter": "Don't leave him to help; run at him with a hand up.",
+        "decoys": ["{n} cuts to the basket for a layup.", "{n} drives and passes back out."],
+        "counter_decoys": [
+            "Help on the drive and recover late.",
+            "Give him space and guard the drive.",
+        ],
+    },
+    {
+        "action": "Post seal / dump-off",
+        "tendency": "Seals deep on the weak side and finishes dump-off passes at the rim.",
+        "counter": "Front the post on the strong side; weak-side big stays home, wall up at the rim.",
+        "headline": "Strong finisher right at the basket",
+        "simple": "{n} gets deep position near the basket and scores off a quick pass.",
+        "simple_counter": "Get in front of him and keep him away from the basket.",
+        "decoys": ["{n} steps out and shoots a jumper.", "{n} sets a screen at the top."],
+        "counter_decoys": [
+            "Play behind him and let him catch it.",
+            "Leave him to guard a shooter.",
+        ],
+    },
 ]
 
 
@@ -107,6 +143,14 @@ class DemoAI:
                 confidence="low",
                 sources=sources,
                 evidence_ids=evidence[:1],
+                headline="Their go-to play when the shot clock runs down",
+                simple="Their big sets a screen, then gets a lob or steps out for a three.",
+                simple_counter="Switch the screen and keep a defender near the basket for the lob.",
+                decoys=[
+                    "They hold it for one player to go one-on-one.",
+                    "They pass it inside early.",
+                ],
+                counter_decoys=["Fight over every screen.", "Back off and protect the paint."],
             )
         )
         reports = [_player_report(p) for p in starters + bench]
@@ -200,27 +244,38 @@ def _team_card(evidence: list[str], sources: str) -> CardDraft:
         confidence="low",
         sources=sources,
         evidence_ids=evidence,
+        headline="Gets physical and crashes the boards against good defenses",
+        simple="They stop shooting threes and attack the basket and the offensive boards.",
+        simple_counter="Everyone boxes out and helps on post-ups.",
+        decoys=["They speed up and shoot quick threes.", "They slow down and run the clock."],
+        counter_decoys=["Send everyone back on defense.", "Switch every screen."],
     )
 
 
 def _player_card(
     kind: str, player: RosterLine, index: int, evidence: list[str], sources: str
 ) -> CardDraft:
-    action, tendency, counter = STARTER_TEMPLATES[index % len(STARTER_TEMPLATES)]
+    t = STARTER_TEMPLATES[index % len(STARTER_TEMPLATES)]
     label = player.name or f"#{player.jersey}"
+    last = player.name.split()[-1] if player.name else f"#{player.jersey}"
     return CardDraft(
         kind=kind,
         title=label,
         player_jersey=player.jersey,
         player_name=player.name,
-        action=action,
-        tendency=tendency,
-        counter=counter,
+        action=t["action"],
+        tendency=t["tendency"],
+        counter=t["counter"],
         seen=3 + index % 3,
         opportunities=6,
         confidence=("medium", "low", "high")[index % 3],
         sources=sources,
         evidence_ids=evidence[index % 2 :][:1] if evidence else [],
+        headline=t["headline"],
+        simple=t["simple"].format(n=last),
+        simple_counter=t["simple_counter"],
+        decoys=[d.format(n=last) for d in t["decoys"]],
+        counter_decoys=list(t["counter_decoys"]),
     )
 
 
@@ -241,20 +296,20 @@ def _default_plan(starters: list[RosterLine]) -> GamePlan:
     matchups = [
         Matchup(
             opponent_player=p.name or f"#{p.jersey}",
-            assignment="Your best on-ball defender; stay attached through screens.",
+            assignment="Put your best defender on him and stay with him through screens.",
         )
         for p in starters[:2]
     ]
     return GamePlan(
         defensive_keys=[
-            "Ice side ball screens; no middle drives.",
-            "Run shooters off the line; make them put it on the floor.",
-            "Gang rebound: all five hit a body.",
+            "When they set a screen on the side, push the ball toward the sideline, not the middle.",
+            "Run at their shooters so they have to dribble instead of shoot.",
+            "All five players box someone out on every shot.",
         ],
         offensive_keys=[
-            "Attack their drop big with pull-ups and floaters.",
-            "Push after makes; they're slow getting back.",
-            "Post your best mismatch when they switch.",
+            "Their center stays back on screens, so shoot short jumpers over him.",
+            "Run the ball up fast, even after they score; they're slow getting back.",
+            "When they switch, get the ball to whoever has the smaller defender.",
         ],
         matchups=matchups,
     )

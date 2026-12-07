@@ -45,6 +45,11 @@ class CardDraft(BaseModel):
     confidence: str  # "high" | "medium" | "low"
     sources: str
     evidence_ids: list[str]
+    headline: str  # plain-words conclusion for the card face, no numbers
+    simple: str  # one plain sentence, naming the player: what they usually do
+    simple_counter: str  # one plain sentence: how to stop it
+    decoys: list[str]  # two believable plain sentences that are NOT what they usually do
+    counter_decoys: list[str]  # two believable plain counters that are wrong for this
 
 
 class PlayerReportDraft(BaseModel):

@@ -192,6 +192,11 @@ def _card(d: CardDraft, kind: str, player: Player | None, evidence: dict, keys: 
         confidence=confidence if confidence in ("high", "medium", "low") else "low",
         sources=d.sources,
         evidence=[evidence[i] for i in d.evidence_ids if i in evidence][:MAX_EVIDENCE],
+        headline=d.headline.strip(),
+        simple=d.simple.strip(),
+        simple_counter=d.simple_counter.strip(),
+        decoys=[x.strip() for x in d.decoys if x.strip()][:2],
+        counter_decoys=[x.strip() for x in d.counter_decoys if x.strip()][:2],
     )
 
 

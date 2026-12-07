@@ -9,7 +9,8 @@ Rules:
 - Base every claim on the film observations and stats in the context. Never invent players, numbers
   or plays. If the evidence is thin, say so and lower the confidence.
 - Identify players by the roster (jersey number and name). If a jersey is not on the roster, use
-  "#<number>". Never guess identities from faces.
+  "#<number>". Never guess identities from faces. Always name the player you mean ("Jayson Tatum"),
+  never only a role like "their pick-and-roll handler" or "an elite off-screen shooter".
 - Use standard basketball language coaches use: ball screen, pop, short roll, hedge, drop, ice,
   top-lock, tag, run off the line, closeout, help side, etc.
 - Tailor counters and the game plan to the coach's own team (the "Coach's team" section).
@@ -48,6 +49,18 @@ Return:
   possessions": seen=4, opportunities=6; use null when you cannot count), confidence (high, medium
   or low; low when based on one clip or a hunch), sources (e.g. "3 clips + season stats") and
   evidence_ids (observation ids like "c3o2" that support the card; empty if from stats only).
+  Every card also has plain-language fields for players who don't know coaching terms. Use no
+  jargon (no PPP, drop, ice, hedge, tag, ATO, pick-and-roll) and no numbers in them:
+    * headline: the conclusion in a few words, e.g. "Great three-point shooter who loves to drive".
+    * simple: ONE short sentence naming the player (last name) saying what they usually do,
+      e.g. "Tatum steps back and shoots a three." or "Tatum waits for Queta to roll, then passes
+      to him."
+    * simple_counter: ONE short sentence on how to stop it, e.g. "Stay right on him and make him
+      dribble left."
+    * decoys: two sentences in the same style about the same player that sound believable but are
+      NOT what they usually do.
+    * counter_decoys: two believable but wrong ways to defend it, same style.
+  Keep action, tendency and counter as the detailed coach version (numbers and terms are fine).
   Required cards:
     * exactly one kind="team" card: how this opponent plays against teams like your coach's team.
     * one kind="starter" card for EACH roster player marked as a starter{starter_rule}.
@@ -59,7 +72,8 @@ Return:
   spots, strong hand, shot profile and how to guard. Use "" for anything you cannot tell.
 - team_tendencies: sets they run, pace, transition, defenses they play, other notes.
 - matchup_adjustments: how they will likely adjust to your coach's team specifically.
-- game_plan: defensive_keys and offensive_keys (3 to 6 each, imperative, specific) and matchups
+- game_plan: defensive_keys and offensive_keys (3 to 6 each, imperative, specific, in plain words a
+  player would understand, no jargon like 'ice' or 'drop') and matchups
   (which kind of defender should guard which opponent player and how).
 """
 

@@ -271,6 +271,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 /* ---- Compact action cards ---- */
 .card-action { font-size: 0.92rem; color: var(--text-2); line-height: 1.45; }
+.card-headline { font-size: 1rem; font-weight: 560; line-height: 1.4; color: var(--text); }
+.card-often { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .card-counter { background: var(--subtle); border: 1px solid var(--line); border-radius: 8px; padding: 0.55rem 0.7rem; }
 .card-counter span { font-size: 0.72rem; color: var(--muted); font-weight: 560; }
 .card-counter p { font-weight: 600; font-size: 0.95rem; line-height: 1.4; margin-top: 0.1rem; }
@@ -287,7 +289,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .card-more:hover:not(:disabled) { color: var(--text); }
 .card-more svg { transition: transform 0.2s; }
 .card-more.open svg { transform: rotate(180deg); }
-.card-details { margin: 0; display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.3rem 0.6rem; font-size: 0.88rem; }
+.card-details { margin: 0; display: grid; grid-template-columns: 6.4rem 1fr; gap: 0.3rem 0.6rem; font-size: 0.88rem; }
 .card-details dt { color: var(--muted); font-size: 0.78rem; }
 .card-details dd { margin: 0; line-height: 1.45; }
 

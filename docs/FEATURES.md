@@ -2,7 +2,7 @@
 
 **Purpose:** a coach uploads opponent film, and the AI, acting as an assistant coach, produces a scouting
 report and game plan advice for beating that team.
-**Users:** coaches and analysts at NBA, G League, high school varsity and AAU levels.
+**Users:** coaches and analysts at NBA and high school varsity levels (more levels later).
 **AI:** Google Gemini, for video analysis, roster reading and chat.
 **Stack:** Python backend (FastAPI) and a web frontend (React + Vite), running locally for one user.
 
@@ -20,7 +20,7 @@ Build order: features 1 to 8, one at a time.
 - Create a game: opponent, date (required), notes. The selector lists games as "date · opponent (level)", soonest first; the date can be set or changed from the dashboard header.
 - **NBA opponent:** search for the team. The roster and probable starters (from their latest game) fill in
   automatically, and the coach confirms or edits them before saving.
-- **Other levels (G League, EYBL, high school, AAU):** manual roster upload (form, CSV, or a photo or PDF of a
+- **High school varsity:** manual roster upload (form, CSV, or a photo or PDF of a
   roster sheet that Gemini reads), with jersey numbers as the fallback.
 - **No starters marked:** the AI asks the coach for a roster before building starter cards.
 - A game selector at the top switches games. Everything (analysis, card order, chat) is saved per game.
@@ -41,8 +41,10 @@ and a high/medium/low confidence label.
 - **Starters (1 card each, 5 total).**
 - **Other notable actions** the AI finds.
 - Drag to reorder. Order is saved per game. No deleting.
-- Kept light on text: each card shows the action, the counter, a "seen X of Y" tick bar, confidence and
-  evidence frames. The tendency and sources open under "Details"; the full text lives in Detailed Analysis.
+- Plain words, no numbers on the face: each card names the player ("#3 Jalen Ward"), gives a one-line
+  conclusion ("Scoring guard who likes to go left") and how to stop it in plain words, plus confidence
+  and evidence frames. "Details" holds every number (seen X of Y), the coach's detailed play, tendency
+  and counter, and the sources; the full text lives in Detailed Analysis.
 - **Shot charts** for the five starters: shots by zone (10 zones), darker = more shots, with % made. NBA
   opponents use NBA.com season shot data; every level adds shots Gemini logs from the clips.
 - The chat and the Film section (add clips, clip log) sit in the right column once the report exists.
@@ -73,8 +75,12 @@ and a high/medium/low confidence label.
 ### 9. Live Simulation (top bar tab, per game)
 - A first-person 3D rep from the defender's view: the opponent runs a play from a Key Analysis card
   (ball screen, isolation, spot-up, post-up, transition, off a screen), the play freezes, and the player
-  picks what happens next from three of this opponent's real tendencies. The play then breaks, the view
-  sweeps behind the basket to show what happened, and the player picks the counter.
+  picks what happens next. Questions and answers are one plain sentence that names the player ("Cole (#11)
+  comes up to set a screen on you for Ward (#3). What happens next?" / "Ward waves off the screen and
+  drives left."). The play then breaks, the view sweeps behind the basket to show what happened, and the
+  player picks how to stop it.
+- You stand where a real defender stands, between your man and the basket. A ball screen comes up at
+  your shoulder, from your side, the way it does in a game. Cards about a screener put you on the screener.
 - Score shows reads and counters; a run ends with an accuracy percentage. Switch games with the game
   selector to drill a different opponent.
 - Built from the report without an extra AI call. Runs in the browser (three.js); a headset (WebXR) mode

@@ -16,12 +16,12 @@ interface RepResult {
 }
 
 const PLAY_LABEL: Record<SimScenario["play"], string> = {
-  pick_and_roll: "Pick and roll",
-  isolation: "Isolation",
-  spot_up: "Spot-up",
-  post_up: "Post-up",
-  transition: "Transition",
-  off_screen: "Off a screen",
+  pick_and_roll: "Screen for the ball",
+  isolation: "One-on-one",
+  spot_up: "Open shot",
+  post_up: "Near the basket",
+  transition: "Fast break",
+  off_screen: "Running off a screen",
 };
 
 /** Live Simulation: defend the opponent's starters in first person and call the play before it happens. */
@@ -122,7 +122,7 @@ function Session({ sim }: { sim: SimData }) {
         <div>
           <h1>Live Simulation</h1>
           <p className="muted">
-            Vs. {sim.opponent} · You're guarding the ball. Read the play before it happens.
+            Vs. {sim.opponent} · You're on defense. Guess what they do before it happens.
           </p>
         </div>
         <Score results={results} />
@@ -213,13 +213,13 @@ function Result({ rep, picks, onNext, last }: { rep: SimScenario; picks: { read?
   return (
     <div className="sim-panel">
       <div className="sim-marks">
-        <Mark ok={picks.read === rep.answer} label="Read" />
-        <Mark ok={picks.counter === rep.counter_answer} label="Counter" />
+        <Mark ok={picks.read === rep.answer} label="What happens" />
+        <Mark ok={picks.counter === rep.counter_answer} label="How to stop it" />
       </div>
       <dl className="sim-answer">
-        <dt>They usually</dt>
+        <dt>What usually happens</dt>
         <dd>{read}</dd>
-        <dt>Counter</dt>
+        <dt>How to stop it</dt>
         <dd className="strong">{counter}</dd>
       </dl>
       <p className="hint">

@@ -5,7 +5,7 @@ assistant coach, builds a scouting report and game plan advice for beating that 
 *"Curry pops for a three off Draymond screens → hedge, run him off the line, tag the short roll"*, player
 reports, team tendencies and a chat for follow-up questions.
 
-Built for coaches and analysts at NBA, G League, high school varsity and AAU levels.
+Built for coaches and analysts at NBA and high school varsity levels.
 
 The full feature list, scope and build order are in [`docs/FEATURES.md`](docs/FEATURES.md).
 

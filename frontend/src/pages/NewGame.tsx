@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { TeamSearch } from "../components/TeamSearch";
 import { useGames } from "../hooks/games";
-import { LEVEL_LABELS, type Level, type NbaTeam } from "../types";
+import { LEVEL_LABELS, NEW_GAME_LEVELS, type Level, type NbaTeam } from "../types";
 
 export function NewGame() {
   const navigate = useNavigate();
@@ -50,9 +50,9 @@ export function NewGame() {
       <label className="field">
         <span>Level</span>
         <select value={level} onChange={(e) => setLevel(e.target.value as Level)}>
-          {Object.entries(LEVEL_LABELS).map(([value, label]) => (
+          {NEW_GAME_LEVELS.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {LEVEL_LABELS[value]}
             </option>
           ))}
         </select>
@@ -72,7 +72,7 @@ export function NewGame() {
           <input
             value={opponent}
             maxLength={120}
-            placeholder="e.g. Central High, Team Elite 17U"
+            placeholder="e.g. Central High"
             onChange={(e) => setOpponent(e.target.value)}
           />
         </label>

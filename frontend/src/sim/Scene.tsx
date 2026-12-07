@@ -20,7 +20,7 @@ interface Props {
 export function Scene({ choreo, clock }: Props) {
   return (
     <Canvas
-      camera={{ fov: 66, near: 0.1, far: 80, position: [0, 2, 6] }}
+      camera={{ fov: 72, near: 0.1, far: 80, position: [0, 2, 6] }}
       dpr={[1, 2]}
       gl={{ antialias: true }}
     >
@@ -148,7 +148,9 @@ function Player({ choreo, index, clock, offense }: PlayerProps) {
     const dx = RIM[0] - x;
     const dz = RIM[2] - z;
     const d = Math.hypot(dx, dz) || 1;
-    ref.current.position.set(x + (dx / d) * 1.1, 0, z + (dz / d) * 1.1);
+    // The screener's defender sags back toward the rim so he never stands in your face.
+    const gap = index === choreo.screener ? 2.2 : 1.1;
+    ref.current.position.set(x + (dx / d) * gap, 0, z + (dz / d) * gap);
   });
   return (
     <group ref={ref}>
@@ -183,7 +185,7 @@ function Ball({ choreo, clock }: { choreo: Choreo; clock: () => number }) {
 }
 
 /**
- * Your eyes: a few steps behind your man, toward the rim, while the play develops.
+ * Your eyes: where the on-ball defender stands, between your man and the rim, at head height.
  * When it breaks, the view sweeps behind the basket so the finish happens in front of you.
  */
 function CameraRig({ choreo, clock }: { choreo: Choreo; clock: () => number }) {
@@ -195,8 +197,8 @@ function CameraRig({ choreo, clock }: { choreo: Choreo; clock: () => number }) {
     const dx = RIM[0] - x;
     const dz = RIM[2] - z;
     const d = Math.hypot(dx, dz) || 1;
-    const back = Math.min(3.2, Math.max(2.0, d * 0.55));
-    const guard = new THREE.Vector3(x + (dx / d) * back, 2.1, z + (dz / d) * back);
+    const back = Math.min(1.8, d * 0.4); // an arm's length plus a step: where a real defender stands
+    const guard = new THREE.Vector3(x + (dx / d) * back, 1.85, z + (dz / d) * back);
     const reveal = new THREE.Vector3(x * 0.35, 3.6, -2.4);
     const u = smooth((t - APPROACH_SEC) / 0.9);
     const k = 1 - Math.exp(-delta * 4);

@@ -7,7 +7,7 @@
 web
 
 ## Users
-Basketball coaches and analysts (NBA, G League, college, high school varsity, AAU/EYBL club) scouting an
+Basketball coaches and analysts (NBA and high school varsity for now) scouting an
 upcoming opponent in order to beat them. They work from film clips, rosters and box scores, usually
 between practices and under time pressure.
 
